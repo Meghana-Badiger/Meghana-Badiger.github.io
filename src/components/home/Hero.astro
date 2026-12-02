@@ -1,0 +1,72 @@
+---
+/**
+ * Home hero: status, name (calm size), tagline, actions, links, tilted photo card.
+ */
+import { LINKS } from '../../config';
+import { TAGLINE } from '../../data/profile';
+---
+
+<section class="hero container" aria-labelledby="hero-name">
+  <div class="hero__text">
+    <p class="hero__status" data-hero-line><span class="pulse" aria-hidden="true"></span>Open to data engineering roles · Bengaluru</p>
+    <h1 id="hero-name" class="hero__name" data-hero-line>Meghana Badiger</h1>
+    <p class="hero__role mono" data-hero-line>Data Engineer · Azure &amp; AWS · Lakehouse pipelines</p>
+    <p class="hero__tag" data-hero-line data-split="lines">{TAGLINE}</p>
+    <div class="hero__cta" data-hero-line>
+      <a class="btn btn--amber" href="/work/" data-magnetic="0.2">See my work <span class="arr" aria-hidden="true">→</span></a>
+      <a class="btn" href="/contact/">Get in touch</a>
+    </div>
+    <ul class="hero__links mono" role="list" data-hero-line>
+      <li><a href={LINKS.github} target="_blank" rel="noopener">GitHub ↗</a></li>
+      <li><a href={LINKS.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a></li>
+      <li><a href={LINKS.leetcode} target="_blank" rel="noopener">LeetCode ↗</a></li>
+      <li><a href={`mailto:${LINKS.email}`}>Email ↗</a></li>
+    </ul>
+  </div>
+
+  <figure class="hero__photo" data-hero-line data-tilt="5">
+    <img src="/photo-card.jpg" alt="Meghana Badiger, smiling, in front of a wall of green leaves" width="640" height="800" fetchpriority="high" />
+    <figcaption>
+      <b>Meghana</b>
+      <span class="mono"><span data-ist>--:-- --</span> IST</span>
+    </figcaption>
+  </figure>
+</section>
+
+<style>
+  .hero { min-block-size: 100svh; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: clamp(2.5rem, 7vw, 7rem); align-items: center; padding-block: 7rem 4rem; }
+  .hero__status { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0.9rem 0.4rem 0.75rem; border: 1px solid var(--rule); border-radius: 999px; font-size: 0.85rem; color: var(--graphite); background: color-mix(in srgb, var(--panel) 50%, transparent); backdrop-filter: blur(6px); }
+  .pulse { inline-size: 7px; block-size: 7px; border-radius: 50%; background: var(--ok); animation: pulse 2.4s infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 60%, transparent); } 70%, 100% { box-shadow: 0 0 0 8px transparent; } }
+  .hero__name { font-size: var(--fs-hero); font-weight: 600; letter-spacing: -0.035em; margin-block: 1.75rem 0.75rem; white-space: nowrap; }
+  .hero__role { color: var(--graphite); }
+  .hero__tag { margin-block-start: 1.5rem; font-size: clamp(1.25rem, 1rem + 1vw, 1.65rem); line-height: 1.35; letter-spacing: -0.015em; max-inline-size: 22ch; color: var(--ink); }
+  .hero__cta { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-block-start: 2.5rem; }
+  .hero__links { display: flex; gap: 1.4rem; flex-wrap: wrap; margin-block-start: 2.25rem; }
+  .hero__links a { color: var(--graphite); text-decoration: none; transition: color 0.2s; }
+  .hero__links a:hover { color: var(--flow); }
+
+  .hero__photo { position: relative; justify-self: center; inline-size: min(100%, 360px); rotate: 2.5deg; transition: rotate 0.5s var(--ease-out); }
+  .hero__photo:hover { rotate: 0deg; }
+  .hero__photo::before { content: ''; position: absolute; inset: -1px; border-radius: 26px; background: linear-gradient(140deg, rgb(var(--flow-glow) / 0.55), transparent 45%); z-index: -1; filter: blur(22px); opacity: 0.55; }
+  .hero__photo img { inline-size: 100%; block-size: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 24px; border: 1px solid var(--rule); }
+  .hero__photo figcaption { position: absolute; inset: auto 14px 14px; display: flex; justify-content: space-between; align-items: center; padding: 0.7rem 0.9rem; border-radius: 14px; background: rgb(10 10 11 / 0.6); color: #ededee; backdrop-filter: blur(10px); border: 1px solid rgb(255 255 255 / 0.12); font-size: 0.85rem; }
+  .hero__photo figcaption b { font-weight: 500; }
+  .hero__photo figcaption .mono { color: #b4b4bb; }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; padding-block: 6.5rem 3rem; min-block-size: auto; gap: 2.5rem; }
+    .hero__photo { order: -1; justify-self: start; inline-size: min(52vw, 210px); rotate: 2deg; }
+  }
+</style>
+
+<script>
+  // Always India time (Asia/Kolkata), 12-hour with AM/PM, whatever the visitor's own time zone.
+  const fmt = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' });
+  const el = document.querySelector('[data-ist]');
+  const tick = () => { if (el) el.textContent = fmt.format(new Date()); };
+  tick();
+  // re-check every second so the minute flips exactly on time on every device
+  setInterval(tick, 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+</script>

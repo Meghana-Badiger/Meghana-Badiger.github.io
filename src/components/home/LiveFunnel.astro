@@ -1,0 +1,104 @@
+---
+/**
+ * Live funnel: the portfolio itself monitored like a production pipeline.
+ * Visits → case studies read → résumés downloaded → hellos. Counts only.
+ */
+const STAGES = [
+  { key: 'visits', label: 'Visitors', sub: 'rows ingested' },
+  { key: 'cases', label: 'Read a case study', sub: 'rows refined' },
+  { key: 'resume', label: 'Downloaded my résumé', sub: 'rows promoted' },
+  { key: 'hello', label: 'Said hello', sub: 'rows served' },
+];
+---
+<section class="lf block container" aria-labelledby="lf-t" data-lf>
+  <div class="lf__head" data-reveal>
+    <div>
+      <p class="eyebrow">live</p>
+      <h2 id="lf-t" class="h2">Visitor stats</h2>
+      <p class="sub">Live counts for this site. Counts only: no cookies or personal data.</p>
+    </div>
+    <div class="lf__me">
+      <p class="mono muted">you are visitor</p>
+      <p class="lf__row" data-row-no>#…</p>
+      <p class="mono lf__ok"><span aria-hidden="true">✓</span> counted</p>
+    </div>
+  </div>
+
+  <ol class="lf__flow" role="list" data-reveal>
+    {STAGES.map((s, i) => (
+      <li class="lf__stage" data-stage={s.key}>
+        <span class="lf__layer mono">{['bronze', 'silver', 'gold', 'serve'][i]}</span>
+        <span class="lf__n" data-n>—</span>
+        <span class="lf__label">{s.label}</span>
+        <span class="lf__sub mono" data-rate>{s.sub}</span>
+        {i < STAGES.length - 1 && <span class="lf__pipe" aria-hidden="true"><i></i><i></i><i></i></span>}
+      </li>
+    ))}
+  </ol>
+  <p class="lf__foot mono" data-reveal><span class="lamp" aria-hidden="true" data-lamp></span><span data-status>connecting to the counter…</span></p>
+</section>
+
+<style>
+  .lf__head { display: flex; justify-content: space-between; align-items: end; gap: 2rem; flex-wrap: wrap; margin-block-end: 2.5rem; }
+  .lf__me { padding: 1.1rem 1.4rem; border: 1px solid color-mix(in srgb, var(--flow) 45%, transparent); border-radius: 18px; background: radial-gradient(120% 120% at 0% 0%, rgb(var(--flow-glow) / 0.14), transparent 60%); min-inline-size: 13rem; }
+  .lf__row { font-size: 2.4rem; font-weight: 600; letter-spacing: -0.04em; line-height: 1.1; margin-block: 0.2rem; color: var(--flow); font-variant-numeric: tabular-nums; }
+  .lf__ok { color: var(--ok); font-size: 0.75rem; }
+  .lf__flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+  .lf__stage { position: relative; display: grid; gap: 0.35rem; padding: 1.5rem; border: 1px solid var(--rule); border-radius: 20px; background: color-mix(in srgb, var(--panel) 70%, transparent); backdrop-filter: blur(6px); }
+  .lf__layer { justify-self: start; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.68rem; border: 1px solid var(--rule); color: var(--graphite); margin-block-end: 0.5rem; }
+  .lf__stage:nth-child(1) .lf__layer { color: var(--bronze); border-color: color-mix(in srgb, var(--bronze) 50%, transparent); }
+  .lf__stage:nth-child(2) .lf__layer { color: var(--silver); border-color: color-mix(in srgb, var(--silver) 50%, transparent); }
+  .lf__stage:nth-child(3) .lf__layer { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 50%, transparent); }
+  .lf__stage:nth-child(4) .lf__layer { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 50%, transparent); }
+  .lf__n { font-size: clamp(2rem, 1.5rem + 1.8vw, 2.9rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .lf__label { font-weight: 500; }
+  .lf__sub { color: var(--graphite); font-size: 0.72rem; }
+  .lf__pipe { position: absolute; z-index: 2; top: 50%; right: -1.25rem; inline-size: 1.25rem; block-size: 4px; margin-block-start: -2px; background: var(--rule); overflow: hidden; }
+  .lf__pipe i { position: absolute; top: 0; inline-size: 4px; block-size: 4px; border-radius: 50%; background: var(--flow); animation: lf-flow 1.4s linear infinite; }
+  .lf__pipe i:nth-child(2) { animation-delay: -0.47s; } .lf__pipe i:nth-child(3) { animation-delay: -0.94s; }
+  @keyframes lf-flow { from { left: -4px; } to { left: 100%; } }
+  .lf__foot { display: flex; align-items: center; gap: 0.6rem; margin-block-start: 1.25rem; color: var(--graphite); font-size: 0.75rem; }
+  .lamp { inline-size: 7px; block-size: 7px; border-radius: 50%; background: var(--warn); }
+  .lamp.is-ok { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent); }
+  .lamp.is-err { background: var(--steel); }
+  @media (max-width: 860px) {
+    .lf__flow { grid-template-columns: 1fr 1fr; }
+    .lf__pipe { display: none; }
+  }
+</style>
+
+<script>
+  import { get, myRow, type Key } from '../../scripts/counter';
+  import { gsap, prefersReducedMotion } from '../../scripts/motion';
+  const root = document.querySelector<HTMLElement>('[data-lf]');
+  if (root) {
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const lamp = root.querySelector<HTMLElement>('[data-lamp]')!;
+    const stages = [...root.querySelectorAll<HTMLElement>('[data-stage]')];
+    const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
+    async function load() {
+      await myRow; // make sure this visit is counted first
+      const vals = await Promise.all(stages.map((s) => get(s.dataset.stage as Key)));
+      if (vals.every((v) => v === null)) {
+        lamp.className = 'lamp is-err';
+        status.textContent = 'counter offline right now · it will catch up';
+        return;
+      }
+      vals.forEach((v, i) => {
+        const el = stages[i].querySelector<HTMLElement>('[data-n]')!;
+        const n = v ?? 0;
+        if (prefersReducedMotion()) el.textContent = fmt(n);
+        else { const o = { v: 0 }; gsap.to(o, { v: n, duration: 1.6, delay: i * 0.15, ease: 'craft', onUpdate: () => (el.textContent = fmt(o.v)) }); }
+        if (i > 0 && vals[0]) {
+          const pct = Math.round(((v ?? 0) / vals[0]) * 100);
+          stages[i].querySelector<HTMLElement>('[data-rate]')!.textContent = `${pct}% of visitors`;
+        }
+      });
+      lamp.className = 'lamp is-ok';
+      const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      status.textContent = `last refreshed ${t} · freshness: live`;
+    }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); load(); } }, { rootMargin: '200px' });
+    io.observe(root);
+  }
+</script>

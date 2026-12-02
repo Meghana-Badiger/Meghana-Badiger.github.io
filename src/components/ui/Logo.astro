@@ -1,0 +1,19 @@
+---
+/** Inline logo for a skill name (see src/data/logos.ts). Renders nothing if unknown. */
+import { logoKey } from '../../data/logos';
+interface Props { name: string; size?: 'sm' | 'md' | 'lg'; class?: string }
+const { name, size = 'md', class: cls } = Astro.props;
+const files = import.meta.glob('../../assets/logos/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const key = logoKey(name);
+const svg = key ? files[`../../assets/logos/${key}.svg`] : undefined;
+---
+{svg && <span class:list={['logo', `logo--${size}`, cls]} aria-hidden="true" set:html={svg} />}
+
+<style>
+  .logo { flex: none; display: inline-grid; place-items: center; background: #fff; border-radius: 22%; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06); }
+  .logo :global(svg) { inline-size: 70%; block-size: 70%; }
+  .logo--sm { inline-size: 1.15rem; block-size: 1.15rem; border-radius: 5px; }
+  .logo--sm :global(svg) { inline-size: 78%; block-size: 78%; }
+  .logo--md { inline-size: 2.6rem; block-size: 2.6rem; border-radius: 12px; }
+  .logo--lg { inline-size: 2.9rem; block-size: 2.9rem; border-radius: 13px; }
+</style>

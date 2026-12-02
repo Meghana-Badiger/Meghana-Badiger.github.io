@@ -1,0 +1,211 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageEnd from '../components/end/PageEnd.astro';
+import RunStats from '../components/toys/RunStats.astro';
+import Rich from '../components/ui/Rich.astro';
+import Ico from '../components/ui/Ico.astro';
+import Logo from '../components/ui/Logo.astro';
+import { STORY, ENJOY, MOTTO, FUN_FACT, PEOPLE, CORE_SKILLS, AWARDS, LANGUAGES, HOBBIES } from '../data/profile';
+
+const TIMELINE = [
+  { when: '2019', what: 'Finished Class 10 as school topper, 91.8%', where: 'School' },
+  { when: '2019 to 2021', what: 'Pre-university, PCMC: college topper, 96.8%', where: 'Pre-university college' },
+  { when: '2021', what: 'Started B.Tech, Computer Science (Big Data)', where: 'Presidency University' },
+  { when: 'Mar 2025', what: 'Data engineering intern', where: 'Inclined Plane' },
+  { when: 'Jul 2025', what: 'Converted to full-time Data Engineer', where: 'Inclined Plane' },
+  { when: '2025', what: 'Graduated as a gold medallist, 9.56 CGPA', where: 'Presidency University' },
+  { when: 'Jan 2026', what: 'Passed DP-900, Azure Data Fundamentals', where: 'Microsoft' },
+  { when: 'Sep 2026', what: 'Passed DP-700, Fabric Data Engineer Associate', where: 'Microsoft' },
+  { when: 'Now', what: 'Working towards DP-800', where: 'Microsoft', now: true },
+];
+const TIERS = [
+  { key: 'Engineering', place: 'Presidency University · 2021 to 2025', icon: 'medal' },
+  { key: 'Pre-university', place: 'PCMC · 2019 to 2021', icon: 'trophy' },
+  { key: 'School', place: 'Class 10 · 2019', icon: 'star' },
+].map((t) => ({ ...t, items: AWARDS.filter((a) => a.stage === t.key) }));
+const LABEL: Record<string, string> = { 'azure-emea': 'Azure project', 'aws-sap-redshift': 'AWS project', retail360: 'Retail360' };
+---
+<BaseLayout title="About · Meghana Badiger" description="About Meghana Badiger: data engineer in Bengaluru and university gold medallist.">
+  <div class="page container">
+
+    <header class="intro">
+      <div class="intro__text">
+        <h1 class="page-title" data-hero-line>About me</h1>
+        <p class="page-lead" data-hero-line>A data engineer in Bengaluru who turns messy, scattered data into tables people can trust, on Azure and AWS.</p>
+        <p class="motto" data-hero-line><span class="mono muted">motto</span> "{MOTTO}" <Ico name="sparkle" /></p>
+      </div>
+      <figure class="intro__photo" data-hero-line>
+        <img fetchpriority="high" decoding="async" src="/photo-about.jpg" alt="Meghana Badiger standing in front of a wall of green leaves, in a black top and blue jeans" width="720" height="960" />
+      </figure>
+    </header>
+
+    <section class="block story" aria-labelledby="story-t">
+      <p class="eyebrow" id="story-t" data-reveal>my story</p>
+      <div class="story__body">
+        {STORY.map((p) => <div data-reveal><Rich text={p} class="story__p" /></div>)}
+      </div>
+    </section>
+
+    <section class="block story" aria-labelledby="enjoy-t">
+      <p class="eyebrow" id="enjoy-t" data-reveal>what I enjoy</p>
+      <div class="story__body">
+        {ENJOY.map((p) => <div data-reveal><Rich text={p} class="story__p" /></div>)}
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="people-t">
+      <p class="eyebrow" data-reveal>strengths</p>
+      <h2 id="people-t" class="h2" data-reveal>How I work</h2>
+      <ul class="people" role="list">
+        {PEOPLE.map((p, i) => (
+          <li class="people__card" data-reveal>
+            <span class="people__no mono">0{i + 1}</span>
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="block" aria-labelledby="skills-t">
+      <a class="stackcta" href="/skills/" data-reveal data-cursor="Open">
+        <p class="eyebrow" id="skills-t">tech stack</p>
+        <p class="stackcta__t">See all my skills <span class="arr" aria-hidden="true">→</span></p>
+        <ul class="stackcta__chips" role="list">{CORE_SKILLS.map((c) => <li class="chip chip--logo"><Logo name={c} size="sm" />{c}</li>)}</ul>
+      </a>
+    </section>
+
+    <section class="block" aria-labelledby="tl-t">
+      <p class="eyebrow" data-reveal>milestones</p>
+      <h2 id="tl-t" class="h2" data-reveal>Timeline</h2>
+      <ol class="tl" role="list">
+        {TIMELINE.map((t) => (
+          <li class:list={['tl__item', { 'is-now': t.now }]} data-reveal>
+            <span class="tl__when mono">{t.when}</span>
+            <span class="tl__dot" aria-hidden="true"></span>
+            <span class="tl__what">{t.what}<span class="tl__where">{t.where}</span></span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="block" aria-labelledby="hof-t">
+      <p class="eyebrow" data-reveal>achievements</p>
+      <h2 id="hof-t" class="h2" data-reveal>Awards</h2>
+      <div class="hof">
+        {TIERS.map((t, i) => (
+          <article class:list={['hof__tier', { 'hof__tier--top': i === 0 }]} data-reveal data-tilt="3">
+            <header class="hof__head">
+              <Ico name={t.icon} />
+              <div><h3>{t.key}</h3><p class="mono muted">{t.place}</p></div>
+            </header>
+            <ol class="hof__list" role="list">
+              {t.items.map((a) => (
+                <li class:list={{ 'is-big': a.big }}>
+                  {a.year && <span class="mono amber">{a.year}</span>}
+                  <span class="hof__t">{a.title}</span>
+                  {a.note && <span class="hof__n">{a.note}</span>}
+                </li>
+              ))}
+            </ol>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="off-t">
+      <p class="eyebrow" data-reveal>personal</p>
+      <h2 id="off-t" class="h2" data-reveal>Outside work</h2>
+      <div class="bento">
+        <div class="bento__card" data-reveal>
+          <p class="mono muted">languages</p>
+          <ul class="langs" role="list">
+            {LANGUAGES.map((l) => <li><span>{l.name}</span><span class="mono muted">{l.level}</span></li>)}
+          </ul>
+        </div>
+        <div class="bento__card" data-reveal>
+          <p class="mono muted">hobbies</p>
+          <ul class="hobbies" role="list">{HOBBIES.map((h) => <li>{h}</li>)}</ul>
+        </div>
+        <div class="bento__card bento__card--fun" data-reveal>
+          <p class="mono muted">fun fact</p>
+          <p class="fun">{FUN_FACT} <Ico name="corn" /><Ico name="crown" /></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <PageEnd rows="7">
+    <RunStats />
+  </PageEnd>
+</BaseLayout>
+
+<style>
+  .intro { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .motto { margin-block-start: 2rem; font-size: 1.3rem; letter-spacing: -0.01em; display: flex; gap: 0.6rem; align-items: baseline; flex-wrap: wrap; }
+  .motto .mono { font-size: 0.75rem; }
+  .intro__photo { position: relative; justify-self: end; inline-size: min(100%, 420px); }
+  .intro__photo img { inline-size: 100%; block-size: auto; border-radius: 26px; border: 1px solid var(--rule); }
+  .intro__photo figcaption { margin-block-start: 0.8rem; color: var(--graphite); }
+  @media (max-width: 860px) { .intro { grid-template-columns: 1fr; } .intro__photo { justify-self: start; inline-size: min(100%, 360px); } }
+
+  .story { display: grid; grid-template-columns: 14rem 1fr; gap: 2rem; }
+  .story__body { display: grid; gap: 1.5rem; }
+  .story__body :global(.story__p) { font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.7rem); line-height: 1.5; letter-spacing: -0.015em; max-inline-size: 36ch; }
+  @media (max-width: 760px) { .story { grid-template-columns: 1fr; gap: 1rem; } }
+
+  .people { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-block-start: 2rem; }
+  .people__card { padding: 1.75rem; border: 1px solid var(--rule); border-radius: 20px; background: color-mix(in srgb, var(--panel) 60%, transparent); transition: border-color 0.3s, transform 0.3s var(--ease-out); }
+  .people__card:hover { border-color: color-mix(in srgb, var(--flow) 40%, transparent); transform: translateY(-3px); }
+  .people__no { color: var(--flow); }
+  .people__card h3 { font-size: 1.15rem; margin-block: 0.75rem 0.6rem; }
+  .people__card p { color: var(--graphite); font-size: 0.98rem; }
+  @media (max-width: 960px) { .people { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 620px) { .people { grid-template-columns: 1fr; } }
+
+  .stackcta { display: grid; gap: 1rem; padding: clamp(1.75rem, 4vw, 3rem); border: 1px solid color-mix(in srgb, var(--flow) 35%, var(--rule)); border-radius: 26px; text-decoration: none; background: radial-gradient(80% 120% at 100% 0%, rgb(var(--flow-glow) / 0.12), transparent 60%); transition: border-color 0.3s, transform 0.3s var(--ease-out); }
+  .stackcta:hover { border-color: var(--flow); transform: translateY(-3px); }
+  .stackcta__t { font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem); font-weight: 600; letter-spacing: -0.025em; max-inline-size: 26ch; }
+  .stackcta .arr { display: inline-block; color: var(--flow); transition: transform 0.25s var(--ease-out); }
+  .stackcta:hover .arr { transform: translateX(6px); }
+  .stackcta__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+  .tl { position: relative; margin-block-start: 2rem; display: grid; }
+  .tl::before { content: ''; position: absolute; left: 8.45rem; top: 0.5rem; bottom: 0.5rem; inline-size: 1px; background: var(--rule); }
+  .tl__item { display: grid; grid-template-columns: 7.5rem 2rem 1fr; align-items: baseline; padding-block: 1rem; }
+  .tl__when { color: var(--graphite); }
+  .tl__dot { justify-self: center; inline-size: 9px; block-size: 9px; border-radius: 50%; background: var(--paper); border: 1.5px solid var(--flow); position: relative; z-index: 1; }
+  .tl__item.is-now .tl__dot { background: var(--flow); box-shadow: 0 0 0 5px rgb(var(--flow-glow) / 0.2); }
+  .tl__what { font-size: 1.1rem; display: grid; gap: 0.15rem; }
+  .tl__where { color: var(--graphite); font-size: 0.9rem; }
+  @media (max-width: 600px) { .tl::before { left: 0.25rem; } .tl__item { grid-template-columns: 1.5rem 1fr; } .tl__when { grid-column: 2; } .tl__dot { grid-row: 1 / 3; grid-column: 1; justify-self: start; } .tl__what { grid-column: 2; } }
+
+  .hof { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 1.25rem; margin-block-start: 2rem; align-items: stretch; }
+  .hof__tier { padding: 1.75rem; border: 1px solid var(--rule); border-radius: 22px; background: color-mix(in srgb, var(--panel) 70%, transparent); display: grid; gap: 1.5rem; align-content: start; transition: border-color 0.3s; }
+  .hof__tier:hover { border-color: color-mix(in srgb, var(--flow) 40%, transparent); }
+  .hof__tier--top { border-color: color-mix(in srgb, var(--flow) 50%, transparent); background: radial-gradient(120% 80% at 0% 0%, rgb(var(--flow-glow) / 0.16), transparent 60%), color-mix(in srgb, var(--panel) 80%, transparent); }
+  .hof__head { display: flex; gap: 0.9rem; align-items: center; padding-block-end: 1.25rem; border-block-end: 1px solid var(--rule); }
+  .hof__head :global(.ico) { inline-size: 2.2rem; block-size: 2.2rem; margin: 0; flex: none; }
+  .hof__head h3 { font-size: 1.25rem; }
+  .hof__head .mono { font-size: 0.72rem; margin-block-start: 0.2rem; }
+  .hof__list { display: grid; gap: 1.1rem; }
+  .hof__list li { display: grid; gap: 0.2rem; padding-inline-start: 1rem; border-inline-start: 2px solid var(--rule); }
+  .hof__list li.is-big { border-color: var(--flow); }
+  .hof__list li.is-big .hof__t { font-size: 1.3rem; letter-spacing: -0.02em; }
+  .hof__t { font-weight: 500; line-height: 1.3; }
+  .hof__n { color: var(--graphite); font-size: 0.9rem; }
+  @media (max-width: 960px) { .hof { grid-template-columns: 1fr; } }
+
+  .bento { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; gap: 1.25rem; margin-block-start: 2rem; }
+  .bento__card { padding: 1.75rem; border: 1px solid var(--rule); border-radius: 20px; background: color-mix(in srgb, var(--panel) 60%, transparent); display: grid; gap: 1rem; align-content: start; }
+  .bento__card--fun { grid-column: 1 / -1; }
+  .langs { display: grid; gap: 0.6rem; }
+  .langs li { display: flex; justify-content: space-between; border-block-end: 1px solid var(--rule); padding-block-end: 0.6rem; }
+  .langs li:last-child { border: 0; }
+  .langs .mono { font-size: 0.75rem; }
+  .hobbies { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .hobbies li { padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid var(--rule); transition: border-color 0.2s, color 0.2s, transform 0.25s var(--ease-out); }
+  .hobbies li:hover { border-color: var(--flow); color: var(--flow); transform: translateY(-2px) rotate(-2deg); }
+  .fun { font-size: clamp(1.2rem, 1rem + 0.8vw, 1.6rem); line-height: 1.45; letter-spacing: -0.01em; max-inline-size: 40ch; }
+  @media (max-width: 700px) { .bento { grid-template-columns: 1fr; } }
+</style>

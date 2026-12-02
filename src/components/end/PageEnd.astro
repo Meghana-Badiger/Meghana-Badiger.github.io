@@ -1,0 +1,92 @@
+---
+/**
+ * PageEnd — the ending of every page:
+ *  1. an optional toy (slot)
+ *  2. "Hiring a data engineer? Let's talk." call to action
+ *  3. a query-complete footer with live run stats for this visit
+ */
+import { LINKS } from '../../config';
+interface Props { rows?: string; cta?: boolean }
+const { rows = '1', cta = true } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<section class="end">
+  <div class="container">
+    {Astro.slots.has('default') && <div class="end__toy" data-reveal><slot /></div>}
+
+    {cta && (
+      <div class="end__cta" data-reveal>
+        <h2 class="end__title">Let's work <span class="amber">together.</span></h2>
+        <div class="end__btns">
+          <a class="btn btn--amber" href={`mailto:${LINKS.email}`} data-magnetic="0.2">Email me <span class="arr" aria-hidden="true">→</span></a>
+          <a class="btn" href={LINKS.linkedin} target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    )}
+
+    <footer class="end__foot">
+      <p class="end__run mono" aria-live="off">
+        <span class="ok" aria-hidden="true">✓</span> query complete
+        <span class="sep">·</span> you are visitor <b data-row-no>#…</b>
+        <span class="sep">·</span> {rows} {rows === "1" ? "row" : "rows"}
+        <span class="sep">·</span> pages read <b data-stat="pages">1</b>
+        <span class="sep">·</span> time on site <b data-stat="time">0s</b>
+        <span class="sep">·</span> scrolled <b data-stat="scroll">0%</b>
+      </p>
+      <div class="end__meta">
+        <p class="muted">© {year} Meghana Badiger · Bengaluru</p>
+        <ul class="end__links" role="list">
+          <li><a href={LINKS.github} target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href={LINKS.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
+          <li><a href={LINKS.leetcode} target="_blank" rel="noopener">LeetCode</a></li>
+          <li><a href={`mailto:${LINKS.email}`}>Email</a></li>
+        </ul>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<style>
+  .end { position: relative; z-index: 1; padding-block: clamp(2rem, 1rem + 3vw, 4rem) 2rem; }
+  .end__toy { margin-block-end: clamp(5rem, 4rem + 5vw, 8rem); }
+  .end__cta { text-align: center; display: grid; justify-items: center; padding-block: 2rem 5rem; }
+  .end__cta .eyebrow::before { display: none; }
+  .end__title { font-size: clamp(2rem, 1.4rem + 2.6vw, 3.2rem); margin-block: 0.9rem 2rem; max-inline-size: 16ch; }
+  .end__btns { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; }
+  .end__foot { border-block-start: 1px solid var(--rule); padding-block-start: 1.5rem; display: grid; gap: 1rem; }
+  .end__run { color: var(--graphite); display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; align-items: center; }
+  .end__run b { color: var(--ink); font-weight: 500; }
+  .end__run .ok { color: var(--ok); }
+  .end__run .sep { color: var(--steel); }
+  .end__meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; font-size: 0.88rem; }
+  .end__links { display: flex; gap: 1.25rem; }
+  .end__links a { color: var(--graphite); text-decoration: none; transition: color 0.2s; }
+  .end__links a:hover { color: var(--flow); }
+</style>
+
+<script>
+  const store = (() => { try { return sessionStorage; } catch { return null; } })();
+  const get = (k: string) => { try { return store?.getItem(k); } catch { return null; } };
+  const set = (k: string, v: string) => { try { store?.setItem(k, v); } catch {} };
+
+  let start = Number(get('mb-start')) || Date.now();
+  if (!get('mb-start')) set('mb-start', String(start));
+  const seen = new Set<string>(JSON.parse(get('mb-pages') || '[]'));
+  seen.add(location.pathname);
+  set('mb-pages', JSON.stringify([...seen]));
+
+  const q = (s: string) => document.querySelectorAll<HTMLElement>(`[data-stat="${s}"]`);
+  const fmt = (s: number) => (s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`);
+  q('pages').forEach((el) => (el.textContent = String(seen.size)));
+  const tick = () => q('time').forEach((el) => (el.textContent = fmt(Math.round((Date.now() - start) / 1000))));
+  tick(); setInterval(tick, 1000);
+  let maxScroll = 0;
+  const onScroll = () => {
+    const h = document.documentElement.scrollHeight - innerHeight;
+    maxScroll = Math.max(maxScroll, h > 0 ? Math.round((scrollY / h) * 100) : 100);
+    q('scroll').forEach((el) => (el.textContent = `${maxScroll}%`));
+    window.dispatchEvent(new CustomEvent('run:stats', { detail: { scroll: maxScroll } }));
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+</script>

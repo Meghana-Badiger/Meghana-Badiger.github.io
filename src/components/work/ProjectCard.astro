@@ -1,0 +1,52 @@
+---
+import ArchDiagram from './ArchDiagram.astro';
+import Logo from '../ui/Logo.astro';
+import type { Project } from '../../data/projects';
+interface Props { p: Project; flip?: boolean }
+const { p, flip = false } = Astro.props;
+const href = p.page ? `/work/${p.slug}/` : undefined;
+const Tag = href ? 'a' : 'div';
+---
+<article class:list={['pc', { 'pc--flip': flip }]} id={p.slug} data-reveal>
+  <Tag class="pc__visual" href={href} data-cursor={href ? 'Read' : undefined} aria-hidden="true" tabindex="-1">
+    <span class="pc__no mono">{p.no}</span>
+    <ArchDiagram stages={p.diagram} id={p.slug} />
+  </Tag>
+  <div class="pc__text">
+    <p class="pc__client mono">{p.client} · {p.cloud}</p>
+    <h2 class="pc__title" style={p.page ? `view-transition-name: t-${p.slug}` : undefined}>
+      {href ? <a href={href}>{p.title}</a> : p.title}
+    </h2>
+    <p class="pc__sum">{p.summary}</p>
+    <p class="pc__stat"><b>{p.stat.value}</b> <span>{p.stat.label}</span></p>
+    <ul class="pc__chips" role="list">{p.stack.map((s) => <li class="chip chip--logo"><Logo name={s} size="sm" />{s}</li>)}</ul>
+    <div class="pc__go">
+      {href && <a class="btn" href={href}>Read the case study <span class="arr" aria-hidden="true">→</span></a>}
+      {p.github && <a class="btn" href={p.github} target="_blank" rel="noopener">GitHub ↗</a>}
+      
+    </div>
+  </div>
+</article>
+
+<style>
+  .pc { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+  .pc--flip .pc__visual { order: 2; }
+  .pc__visual { position: relative; display: grid; place-items: center; padding: clamp(1.5rem, 3vw, 2.5rem) clamp(0.75rem, 2vw, 1.5rem); border: 1px solid var(--rule); border-radius: 26px; background: color-mix(in srgb, var(--panel) 70%, transparent); backdrop-filter: blur(8px); aspect-ratio: 16 / 11; text-decoration: none; overflow: hidden; transition: border-color 0.3s; }
+  .pc__visual::after { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 60% at 80% 50%, rgb(var(--flow-glow) / 0.08), transparent); pointer-events: none; }
+  a.pc__visual:hover { border-color: color-mix(in srgb, var(--flow) 45%, transparent); }
+  .pc__visual :global(.arch) { transition: transform 0.6s var(--ease-out); }
+  a.pc__visual:hover :global(.arch) { transform: scale(1.04); }
+  .pc__no { position: absolute; inset: 1.1rem auto auto 1.3rem; color: var(--graphite); }
+  .pc__client { color: var(--graphite); }
+  .pc__title { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem); margin-block: 0.7rem 1rem; }
+  .pc__title a { text-decoration: none; transition: color 0.2s; }
+  .pc__title a:hover { color: var(--flow); }
+  .pc__sum { color: var(--graphite); max-inline-size: 46ch; }
+  .pc__stat { margin-block: 1.4rem; display: flex; align-items: baseline; gap: 0.6rem; }
+  .pc__stat b { font-size: 1.9rem; font-weight: 600; letter-spacing: -0.03em; color: var(--flow); }
+  .pc__stat span { color: var(--graphite); font-size: 0.95rem; }
+  .pc__chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .pc__go { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-block-start: 1.75rem; }
+  .pc__note { font-size: 0.8rem; }
+  @media (max-width: 860px) { .pc { grid-template-columns: 1fr; } .pc--flip .pc__visual { order: 0; } }
+</style>

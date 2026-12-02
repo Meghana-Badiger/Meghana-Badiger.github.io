@@ -1,0 +1,168 @@
+---
+/**
+ * Skills: every skill from the résumé as a card with concrete proof (what I did
+ * with it) and links to the projects where it was used. Core skills are larger.
+ * Filter by area with the tab bar, or search.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageEnd from '../components/end/PageEnd.astro';
+import Logo from '../components/ui/Logo.astro';
+import { STACK, CORE_SKILLS } from '../data/profile';
+import { PROJECTS } from '../data/projects';
+const total = STACK.reduce((n, t) => n + t.items.length, 0);
+const tag = (slug: string) => { const p = PROJECTS.find((x) => x.slug === slug)!; return { href: `/work/${slug}/`, label: p.slug === 'retail360' ? 'Retail360' : `${p.cloud} project` }; };
+const inProd = STACK.flatMap((t) => t.items).filter((i) => i.used.some((u) => u !== 'retail360')).length;
+---
+<BaseLayout title="Skills · Meghana Badiger" description="Meghana Badiger's tech stack, with proof: Python, SQL, PySpark, Azure Databricks, Delta Lake, Data Factory, AWS Glue, Redshift, SAP OData, Airflow, Kafka, dbt and more.">
+  <div class="page container">
+    <header class="head">
+      <h1 class="page-title" data-hero-line>Skills</h1>
+      <p class="page-lead" data-hero-line>Each skill shows what I did with it and the project where I used it.</p>
+    </header>
+
+    <ul class="stats" role="list" data-reveal>
+      <li><b>{total}</b><span>skills on my résumé</span></li>
+      <li><b>{CORE_SKILLS.length}</b><span>core skills I use most</span></li>
+      <li><b>{inProd}</b><span>used in client production work</span></li>
+      <li><b>2 clouds</b><span>Azure and AWS, plus open source</span></li>
+    </ul>
+
+    <div class="bar" data-bar>
+      <div class="tabs" role="tablist" aria-label="Filter skills by area" data-tabs>
+        <span class="tabs__pill" aria-hidden="true" data-pill></span>
+        <button type="button" role="tab" aria-selected="true" data-area="all">All</button>
+        {STACK.map((t) => <button type="button" role="tab" aria-selected="false" data-area={t.table}>{t.label}</button>)}
+      </div>
+      <label class="search">
+        <span class="visually-hidden">Search skills</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+        <input type="search" placeholder="Search, e.g. Kafka" data-search autocomplete="off" />
+        <span class="mono search__n" data-count>{total}</span>
+      </label>
+    </div>
+
+    <div class="areas" data-areas>
+      {STACK.map((t, ti) => (
+        <section class="area" data-group={t.table} aria-labelledby={`a-${t.table}`}>
+          <header class="area__head" data-reveal>
+            <p class="mono area__no">0{ti + 1} · skills.{t.table}</p>
+            <h2 id={`a-${t.table}`}>{t.label}</h2>
+            <p class="muted">{t.blurb}</p>
+          </header>
+          <ul class="grid" role="list">
+            {t.items.map((s) => (
+              <li class:list={['card', { 'card--core': s.core }]} data-card data-area={t.table} data-name={`${s.name} ${s.proof}`.toLowerCase()} data-reveal>
+                <div class="card__top">
+                  <Logo name={s.name} class="card__logo" />
+                  <h3>{s.name}</h3>
+                  {s.core && <span class="card__core mono">core</span>}
+                </div>
+                <p class="card__proof">{s.proof}</p>
+                {s.used.length > 0 && (
+                  <ul class="card__used" role="list">
+                    {s.used.map((u) => <li><a href={tag(u).href}>{tag(u).label} <span aria-hidden="true">→</span></a></li>)}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <p class="empty muted" data-empty hidden>No skill matches that search. Try a broader word, like "AWS" or "data".</p>
+    </div>
+  </div>
+  <PageEnd rows={String(total)} />
+</BaseLayout>
+
+<style>
+  .head { margin-block-end: clamp(2.5rem, 2rem + 3vw, 4rem); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--rule); border-radius: 22px; overflow: hidden; margin-block-end: 3rem; background: color-mix(in srgb, var(--panel) 60%, transparent); }
+  .stats li { display: grid; gap: 0.3rem; padding: 1.5rem 1.6rem; }
+  .stats li + li { border-inline-start: 1px solid var(--rule); }
+  .stats b { font-size: clamp(1.8rem, 1.4rem + 1.4vw, 2.6rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1; color: var(--flow); }
+  .stats span { color: var(--graphite); font-size: 0.92rem; }
+  @media (max-width: 800px) { .stats { grid-template-columns: 1fr 1fr; } .stats li:nth-child(3) { border-inline-start: 0; } .stats li:nth-child(n + 3) { border-block-start: 1px solid var(--rule); } }
+
+  .bar { position: sticky; top: 4.6rem; z-index: 5; display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 0.6rem; margin-block-end: 2.5rem; border: 1px solid var(--rule); border-radius: 999px; background: color-mix(in srgb, var(--paper) 82%, transparent); backdrop-filter: blur(14px); }
+  .tabs { position: relative; display: flex; gap: 0.15rem; overflow-x: auto; scrollbar-width: none; }
+  .tabs button { position: relative; z-index: 1; flex: none; padding: 0.5rem 0.95rem; border-radius: 999px; font-size: 0.88rem; color: var(--graphite); white-space: nowrap; transition: color 0.2s; }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button[aria-selected='true'] { color: var(--flow-ink); }
+  .tabs__pill { position: absolute; top: 0; left: 0; block-size: 100%; border-radius: 999px; background: var(--flow); transition: transform 0.35s var(--ease-out), inline-size 0.35s var(--ease-out); }
+  .search { display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.9rem; border-radius: 999px; border: 1px solid var(--rule); min-inline-size: 15rem; }
+  .search:focus-within { border-color: var(--flow); }
+  .search svg { inline-size: 1rem; fill: none; stroke: var(--graphite); stroke-width: 2; stroke-linecap: round; }
+  .search input { flex: 1; min-inline-size: 0; background: none; border: 0; outline: none; font-size: 0.92rem; }
+  .search__n { font-size: 0.7rem; color: var(--graphite); }
+  @media (max-width: 760px) { .bar { border-radius: 20px; } .search { flex: 1; min-inline-size: 0; } .tabs { inline-size: 100%; } }
+
+  .areas { display: grid; gap: clamp(3.5rem, 3rem + 3vw, 5.5rem); padding-block-end: clamp(4rem, 3rem + 4vw, 7rem); }
+  .area__head { display: grid; gap: 0.35rem; margin-block-end: 1.4rem; }
+  .area__no { color: var(--flow); font-size: 0.75rem; }
+  .area__head h2 { font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.2rem); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; grid-auto-flow: dense; }
+  .card { position: relative; display: grid; align-content: start; gap: 0.8rem; padding: 1.3rem; border: 1px solid var(--rule); border-radius: 20px; background: color-mix(in srgb, var(--panel) 85%, transparent); overflow: hidden; transition: border-color 0.3s, transform 0.3s var(--ease-out), box-shadow 0.3s; }
+  .card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 80% at 0% 0%, rgb(var(--flow-glow) / 0.12), transparent 70%); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+  .card:hover { border-color: color-mix(in srgb, var(--flow) 50%, transparent); transform: translateY(-3px); box-shadow: 0 20px 40px -24px rgb(var(--flow-glow) / 0.5); }
+  .card:hover::before { opacity: 1; }
+  .card--core { grid-column: span 2; border-color: color-mix(in srgb, var(--flow) 30%, var(--rule)); background: radial-gradient(70% 120% at 100% 0%, rgb(var(--flow-glow) / 0.1), transparent 60%), color-mix(in srgb, var(--panel) 85%, transparent); }
+  @media (max-width: 620px) { .card--core { grid-column: auto; } }
+  .card__top { display: flex; align-items: center; gap: 0.8rem; }
+  .card__mark { flex: none; display: grid; place-items: center; inline-size: 2.6rem; block-size: 2.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 600; color: var(--flow); background: color-mix(in srgb, var(--flow) 12%, transparent); border: 1px solid color-mix(in srgb, var(--flow) 35%, transparent); transition: transform 0.4s var(--ease-out); }
+  .card :global(.card__logo) { transition: transform 0.4s var(--ease-out); }
+  .card:hover :global(.card__logo) { transform: rotate(-8deg) scale(1.08); }
+  .card--core :global(.card__logo) { box-shadow: 0 0 0 2px var(--flow); }
+  .card h3 { font-size: 1.08rem; line-height: 1.25; }
+  .card--core h3 { font-size: 1.25rem; }
+  .card__core { margin-inline-start: auto; font-size: 0.62rem; padding: 0.15rem 0.45rem; border-radius: 6px; color: var(--flow); border: 1px solid color-mix(in srgb, var(--flow) 50%, transparent); }
+  .card__proof { color: var(--graphite); font-size: 0.93rem; line-height: 1.55; }
+  .card--core .card__proof { color: color-mix(in srgb, var(--ink) 85%, var(--graphite)); font-size: 1rem; }
+  .card__used { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-block-start: auto; }
+  .card__used a { display: inline-flex; gap: 0.3rem; padding: 0.25rem 0.65rem; border-radius: 999px; border: 1px solid var(--rule); font-family: var(--font-machine); font-size: 0.68rem; color: var(--graphite); text-decoration: none; transition: color 0.2s, border-color 0.2s; }
+  .card__used a:hover { color: var(--flow); border-color: var(--flow); }
+  .card[hidden], .area[hidden] { display: none !important; }
+  .empty { text-align: center; padding-block: 3rem; }
+</style>
+
+<script>
+  function initSkills() {
+    const tabs = document.querySelector<HTMLElement>('[data-tabs]');
+    if (!tabs) return;
+    const pill = tabs.querySelector<HTMLElement>('[data-pill]')!;
+    const search = document.querySelector<HTMLInputElement>('[data-search]')!;
+    const count = document.querySelector<HTMLElement>('[data-count]')!;
+    const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+    const cards = [...document.querySelectorAll<HTMLElement>('[data-card]')];
+    const groups = [...document.querySelectorAll<HTMLElement>('[data-group]')];
+    let area = 'all';
+
+    const movePill = () => {
+      const b = tabs.querySelector<HTMLElement>('[aria-selected="true"]')!;
+      pill.style.inlineSize = `${b.offsetWidth}px`;
+      pill.style.transform = `translateX(${b.offsetLeft}px)`;
+    };
+    const apply = () => {
+      const q = search.value.trim().toLowerCase();
+      let n = 0;
+      cards.forEach((c) => {
+        const show = (area === 'all' || c.dataset.area === area) && (!q || c.dataset.name!.includes(q));
+        c.hidden = !show;
+        if (show) { n++; c.style.opacity = '1'; c.style.visibility = 'visible'; c.style.transform = ''; }
+      });
+      groups.forEach((g) => (g.hidden = !g.querySelector('[data-card]:not([hidden])')));
+      count.textContent = String(n);
+      empty.hidden = n > 0;
+      window.dispatchEvent(new Event('resize'));
+    };
+    tabs.querySelectorAll<HTMLButtonElement>('[data-area]').forEach((b) => b.addEventListener('click', () => {
+      tabs.querySelectorAll('[data-area]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+      area = b.dataset.area!;
+      movePill(); apply();
+    }));
+    search.addEventListener('input', apply);
+    addEventListener('resize', movePill);
+    document.fonts.ready.then(movePill);
+    movePill();
+  }
+  initSkills();
+</script>

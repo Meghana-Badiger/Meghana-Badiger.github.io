@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/work/ProjectCard.astro';
+import PageEnd from '../../components/end/PageEnd.astro';
+import PipelineGame from '../../components/toys/PipelineGame.astro';
+import { PROJECTS } from '../../data/projects';
+---
+<BaseLayout title="Work · Meghana Badiger" description="Data pipelines Meghana Badiger has built on Azure, AWS and open-source tools.">
+  <div class="page container">
+    <header class="head">
+      <h1 class="page-title" data-hero-line>Work</h1>
+      <p class="page-lead" data-hero-line>Data platforms I have built on Azure, AWS and open-source tools, from source systems to reporting.</p>
+    </header>
+    <div class="list">
+      {PROJECTS.map((p, i) => <ProjectCard p={p} flip={i % 2 === 1} />)}
+    </div>
+  </div>
+  <PageEnd rows={String(PROJECTS.length)}>
+    <PipelineGame />
+  </PageEnd>
+</BaseLayout>
+
+<style>
+  .head { margin-block-end: clamp(4rem, 3rem + 4vw, 7rem); }
+  .list { display: grid; gap: clamp(5rem, 4rem + 5vw, 9rem); padding-block-end: clamp(5rem, 4rem + 4vw, 8rem); }
+</style>

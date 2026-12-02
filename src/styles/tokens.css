@@ -1,0 +1,107 @@
+/* Design tokens. Light ("Day") is :root; [data-theme="dark"] ("Dusk") is the default theme. */
+:root {
+  color-scheme: light;
+
+  /* ---- Day shift (light, saturated plant colours) ---- */
+  --paper: #f5f4f0;
+  --panel: #ffffff;
+  --panel-2: #efede8;
+  --ink: #141416;
+  --graphite: #5c5c66;
+  --steel: #b9b7b0;
+  --steel-soft: rgb(20 20 22 / 0.12);
+  --rule: rgb(20 20 22 / 0.1);
+  --grid-line: rgb(20 20 22 / 0.05);
+
+  /* State colours — colour means something is happening */
+  --flow: #e07b00;       /* amber, darkened for contrast on light paper */
+  --flow-ink: #ffffff;
+  --flow-glow: 224 123 0;
+  --ok: #12a36b;
+  --warn: #e09b00;
+  --alarm: #c62828;
+  --marker: #2b4eff;     /* handwritten notes only */
+
+  /* Medallion liquids */
+  --bronze: #c8692e;
+  --silver: #5d82b3;
+  --gold: #e8a917;
+  --liquid: 40%;         /* how opaque the tank liquid is */
+
+  /* ---- Type roles ---- */
+  --font-ui: 'Geist Variable', system-ui, sans-serif;
+  --font-read: 'Geist Variable', system-ui, sans-serif;
+  --font-note: 'Geist Variable', system-ui, sans-serif;
+  --font-machine: 'Geist Mono Variable', ui-monospace, Consolas, monospace;
+
+  /* Width axis presets for Archivo */
+  --wdth-condensed: 68;
+  --wdth-normal: 100;
+  --wdth-expanded: 122;
+
+  /* Major-third scale from 17px */
+  --fs-0: 0.8rem;     /* 13.6 */
+  --fs-1: 1.0625rem;  /* 17   */
+  --fs-2: 1.3125rem;  /* 21   */
+  --fs-3: 1.6875rem;  /* 27   */
+  --fs-4: 2.0625rem;  /* 33   */
+  --fs-5: clamp(2.1rem, 1.4rem + 2.6vw, 2.5625rem);  /* 41 */
+  --fs-6: clamp(2.5rem, 1.5rem + 3.6vw, 3.25rem);    /* 52 */
+  --fs-7: clamp(2.8rem, 1.4rem + 5vw, 4.0625rem);    /* 65 */
+  --fs-hero: clamp(2.6rem, 1.6rem + 2.8vw, 3.75rem); /* name: calm, not shouting */
+
+  /* ---- Space (8px base) ---- */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+  --s-9: 6rem;
+  --section-y: clamp(4rem, 2rem + 7vw, 8rem);
+
+  --container: 1120px;
+  --gutter: clamp(1rem, 0.4rem + 2.6vw, 2.75rem);
+  --nav-h: 3.75rem;
+
+  /* ---- Shape: radius encodes what a thing IS ---- */
+  --r-paper: 14px;
+  --r-hardware: 20px;
+  --r-key: 999px;
+  --r-vessel: 999px;   /* tank caps, lamps */
+
+  /* ---- Motion ---- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-quick: 0.18s;
+  --dur-base: 0.35s;
+
+  --z-nav: 50;
+  --z-overlay: 100;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  /* ---- Dusk (default): black control room, neutral greys, colour only for state ---- */
+  --paper: #0a0a0b;      /* page: black (neutral, no tint) */
+  --panel: #121214;      /* raised surfaces: sheets, panels */
+  --panel-2: #1c1c1f;    /* equipment, console, cards */
+  --ink: #ededee;        /* primary text */
+  --graphite: #a1a1aa;   /* secondary text (8:1 on paper) */
+  --steel: #3f3f46;      /* idle pipes, borders */
+  --steel-soft: rgb(82 82 91 / 0.55);
+  --rule: rgb(255 255 255 / 0.09);
+  --grid-line: rgb(255 255 255 / 0.035);
+  --flow: #ffa41b;       /* amber product */
+  --flow-ink: #111111;
+  --flow-glow: 255 164 27;
+  --ok: #3ddc97;
+  --warn: #ffd166;
+  --alarm: #ff6b5e;
+  --marker: #7fd1ff;
+  --bronze: #d08a55;
+  --silver: #a8b3bd;
+  --gold: #f2c14e;
+  --liquid: 38%;
+}

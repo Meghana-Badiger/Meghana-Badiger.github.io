@@ -1,0 +1,133 @@
+---
+/**
+ * Toy: drag a messy row through three gates (Clean → Dedupe → Validate) into Gold.
+ * Pointer + keyboard (arrow keys) + "Run it for me" button.
+ */
+---
+<div class="pg card" data-pg>
+  <div class="pg__head">
+    <div>
+      <p class="eyebrow">extra</p>
+      <h2 class="h2">Clean a row</h2>
+      <p class="sub">Drag the row through each step until it reaches gold.</p>
+    </div>
+    <div class="pg__btns">
+      <button class="btn btn--amber" type="button" data-auto>Run it for me</button>
+      <button class="btn" type="button" data-reset>Reset</button>
+    </div>
+  </div>
+
+  <div class="pg__track" data-track>
+    <div class="pg__rail" aria-hidden="true"><span data-fill></span></div>
+    {['clean', 'dedupe', 'validate'].map((g, i) => (
+      <div class="pg__gate" style={`--x:${25 + i * 25}%`} data-gate={i}><span class="mono">{g}</span><i aria-hidden="true">✓</i></div>
+    ))}
+    <div class="pg__gold mono" data-gold aria-hidden="true">gold</div>
+    <button class="pg__row mono" type="button" data-row role="slider" aria-label="Messy data row. Use arrow keys to move it through the pipeline." aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <span data-text></span>
+    </button>
+  </div>
+  <p class="pg__log mono" data-log aria-live="polite">status: waiting for data</p>
+</div>
+
+<style>
+  .pg { padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); display: grid; gap: 2rem; }
+  .pg__head { display: flex; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; align-items: end; }
+  .pg__btns { display: flex; gap: 0.5rem; }
+  .pg__track { position: relative; block-size: 9rem; touch-action: pan-y; }
+  .pg__rail { position: absolute; inset: 50% 0 auto 0; block-size: 6px; margin-block-start: -3px; border-radius: 999px; background: var(--rule); overflow: hidden; }
+  .pg__rail span { display: block; block-size: 100%; inline-size: 100%; background: linear-gradient(90deg, var(--flow), color-mix(in srgb, var(--flow) 60%, #fff)); transform-origin: left; transform: scaleX(0); }
+  .pg__gate { position: absolute; left: var(--x); inset-block: 0.5rem; inline-size: 2px; background: repeating-linear-gradient(to bottom, var(--steel) 0 4px, transparent 4px 8px); }
+  .pg__gate span { position: absolute; inset: -0.3rem auto auto 50%; translate: -50% -100%; font-size: 0.72rem; color: var(--graphite); white-space: nowrap; }
+  .pg__gate i { position: absolute; inset: auto auto -0.4rem 50%; translate: -50% 100%; inline-size: 1.4rem; block-size: 1.4rem; display: grid; place-items: center; border-radius: 50%; font-style: normal; font-size: 0.7rem; background: var(--ok); color: #0a0a0b; transform: scale(0); transition: transform 0.3s var(--ease-out); }
+  .pg__gate.is-done i { transform: scale(1); }
+  .pg__gate.is-done span { color: var(--ok); }
+  .pg__gold { position: absolute; inset: 50% 0 auto auto; translate: 0 -50%; padding: 0.4rem 0.8rem; border-radius: 999px; border: 1px solid var(--flow); color: var(--flow); font-size: 0.75rem; }
+  .pg__gold.is-hit { animation: gold-hit 0.8s var(--ease-out); box-shadow: 0 0 30px rgb(var(--flow-glow) / 0.6); }
+  @keyframes gold-hit { 30% { transform: scale(1.2); } }
+  .pg__row { position: absolute; top: 50%; left: 0; translate: 0 -50%; padding: 0.6rem 0.9rem; border-radius: 12px; border: 1px solid var(--alarm); background: var(--panel); font-size: 0.75rem; white-space: nowrap; cursor: grab; box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.5); transition: border-color 0.3s, box-shadow 0.3s; touch-action: none; user-select: none; }
+  .pg__row:active { cursor: grabbing; }
+  .pg__row.is-clean { border-color: var(--warn); }
+  .pg__row.is-valid { border-color: var(--ok); }
+  .pg__row.is-gold { border-color: var(--flow); box-shadow: 0 0 0 4px rgb(var(--flow-glow) / 0.2); }
+  .pg__log { color: var(--graphite); }
+  :global(.pg-burst) { position: absolute; inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--flow); pointer-events: none; }
+  @media (max-width: 600px) { .pg__row { font-size: 0.62rem; padding: 0.5rem 0.6rem; } .pg__gate span { font-size: 0.62rem; } }
+</style>
+
+<script>
+  import { gsap } from '../../scripts/motion';
+  const root = document.querySelector<HTMLElement>('[data-pg]');
+  if (root) {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const row = root.querySelector<HTMLButtonElement>('[data-row]')!;
+    const text = row.querySelector<HTMLElement>('[data-text]')!;
+    const fill = root.querySelector<HTMLElement>('[data-fill]')!;
+    const gold = root.querySelector<HTMLElement>('[data-gold]')!;
+    const log = root.querySelector<HTMLElement>('[data-log]')!;
+    const gates = [...root.querySelectorAll<HTMLElement>('[data-gate]')];
+    const STATES = [
+      { t: '"  MEGHANA ", "bengaluru ", NULL, NULL', cls: '', msg: 'status: messy row detected (extra spaces, wrong case, nulls, duplicate)' },
+      { t: '"Meghana", "Bengaluru", NULL, NULL', cls: 'is-clean', msg: 'clean: trimmed spaces, fixed casing' },
+      { t: '"Meghana", "Bengaluru", "DE", 2025', cls: 'is-clean', msg: 'dedupe: merged the duplicate, filled role and year' },
+      { t: '"Meghana", "Bengaluru", "DE", 2025 ✓', cls: 'is-valid', msg: 'validate: 4/4 checks passed' },
+      { t: '★ "Meghana", "Bengaluru", "DE", 2025', cls: 'is-gold', msg: 'status: landed in gold. Runway-ready.' },
+    ];
+    let pos = 0, stage = 0, dragging = false, dx = 0;
+
+    const maxX = () => track.clientWidth - row.offsetWidth - gold.offsetWidth - 8;
+    const setStage = (s: number) => {
+      if (s === stage) return;
+      stage = s;
+      const st = STATES[s];
+      text.textContent = st.t;
+      row.className = `pg__row mono ${st.cls}`;
+      log.textContent = st.msg;
+      gates.forEach((g, i) => g.classList.toggle('is-done', i < s));
+      if (s === 4) burst();
+    };
+    const place = (p: number) => {
+      pos = Math.max(0, Math.min(1, p));
+      row.style.left = `${pos * maxX()}px`;
+      fill.style.transform = `scaleX(${pos})`;
+      row.setAttribute('aria-valuenow', String(Math.round(pos * 100)));
+      const centre = (pos * maxX() + row.offsetWidth / 2) / track.clientWidth;
+      const s = pos >= 0.999 ? 4 : centre > 0.75 ? 3 : centre > 0.5 ? 2 : centre > 0.25 ? 1 : 0;
+      if (s > stage) setStage(s);
+    };
+    const burst = () => {
+      gold.classList.remove('is-hit'); void gold.offsetWidth; gold.classList.add('is-hit');
+      const r = gold.getBoundingClientRect(), t = track.getBoundingClientRect();
+      for (let i = 0; i < 14; i++) {
+        const d = document.createElement('span');
+        d.className = 'pg-burst';
+        d.style.left = `${r.left - t.left + r.width / 2}px`; d.style.top = `${r.top - t.top + r.height / 2}px`;
+        track.append(d);
+        const a = (i / 14) * Math.PI * 2;
+        gsap.to(d, { x: Math.cos(a) * 60, y: Math.sin(a) * 40, opacity: 0, duration: 0.8, ease: 'power2.out', onComplete: () => d.remove() });
+      }
+    };
+    const reset = () => { stage = -1; setStage(0); place(0); };
+
+    row.addEventListener('pointerdown', (e) => { dragging = true; dx = e.clientX - row.getBoundingClientRect().left; row.setPointerCapture(e.pointerId); });
+    row.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const x = e.clientX - track.getBoundingClientRect().left - dx;
+      place(x / maxX());
+    });
+    row.addEventListener('pointerup', () => (dragging = false));
+    row.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { place(pos + 0.08); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { place(pos - 0.08); e.preventDefault(); }
+      if (e.key === 'End') place(1);
+    });
+    root.querySelector('[data-auto]')!.addEventListener('click', () => {
+      reset();
+      const o = { p: 0 };
+      gsap.to(o, { p: 1, duration: 2.6, ease: 'power1.inOut', onUpdate: () => place(o.p) });
+    });
+    root.querySelector('[data-reset]')!.addEventListener('click', reset);
+    addEventListener('resize', () => place(pos));
+    reset();
+  }
+</script>

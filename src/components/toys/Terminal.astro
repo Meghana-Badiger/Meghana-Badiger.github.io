@@ -1,0 +1,112 @@
+---
+/**
+ * Toy: a tiny terminal with hidden commands. Every reply is from Meghana's own words.
+ */
+---
+<div class="term card" data-term>
+  <div class="term__head">
+    <div>
+      <p class="eyebrow">extra</p>
+      <h2 class="h2">Terminal</h2>
+      <p class="sub">Type <code>help</code> to see the commands.</p>
+    </div>
+  </div>
+  <div class="term__win" data-win>
+    <div class="term__bar mono"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>meghana@portfolio: ~<span class="term__hint">click anywhere here and type</span></div>
+    <div class="term__screen mono" data-screen data-lenis-prevent>
+      <p class="term__line muted">meghana-os v3 · type <b>help</b> and press Enter</p>
+    </div>
+    <form class="term__in mono" data-form>
+      <label for="term-input">~$</label>
+      <input id="term-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type a command, e.g. whoami" enterkeyhint="go" />
+      <button type="submit" class="term__go">Enter ↵</button>
+    </form>
+  </div>
+  <div class="term__chips">
+    {['whoami', 'motto', 'funfact', 'languages', 'hobbies', 'hire'].map((c) => <button type="button" class="chip" data-cmd={c}>{c}</button>)}
+  </div>
+  <p class="visually-hidden" aria-live="polite" data-say></p>
+</div>
+
+<style>
+  .term { padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); display: grid; gap: 1.25rem; }
+  .term .sub code { color: var(--flow); font-family: var(--font-machine); }
+  .term__win { border: 1px solid var(--rule); border-radius: 16px; overflow: hidden; background: color-mix(in srgb, var(--paper) 75%, transparent); cursor: text; transition: border-color 0.2s, box-shadow 0.2s; }
+  .term__win:focus-within { border-color: var(--flow); box-shadow: 0 0 0 4px rgb(var(--flow-glow) / 0.12); }
+  .term__bar { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 1rem; border-block-end: 1px solid var(--rule); color: var(--graphite); font-size: 0.75rem; }
+  .dots { display: flex; gap: 6px; } .dots i { inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--steel-soft); }
+  .term__hint { margin-inline-start: auto; color: var(--flow); }
+  .term__win:focus-within .term__hint { opacity: 0; }
+  .term__screen { block-size: 13rem; overflow-y: auto; padding: 1rem 1.1rem 0.5rem; display: grid; align-content: start; gap: 0.35rem; scrollbar-width: thin; }
+  .term__screen :global(.term__line) { white-space: pre-wrap; line-height: 1.55; animation: t-in 0.25s var(--ease-out) both; }
+  .term__screen :global(.term__line b) { color: var(--flow); font-weight: 500; }
+  .term__screen :global(.term__cmd) { color: var(--ink); }
+  .term__screen :global(.term__cmd::before) { content: '~$ '; color: var(--flow); }
+  .term__screen :global(.term__out) { color: var(--graphite); }
+  .term__screen :global(.term__err) { color: var(--alarm); }
+  @keyframes t-in { from { opacity: 0; transform: translateY(4px); } }
+  .term__in { display: flex; gap: 0.6rem; align-items: center; padding: 0.8rem 1.1rem; border-block-start: 1px dashed var(--rule); }
+  .term__in label { color: var(--flow); font-weight: 500; }
+  .term__in input { flex: 1; min-inline-size: 0; background: none; border: 0; outline: none; caret-color: var(--flow); font-size: 0.95rem; color: var(--ink); }
+  .term__in input::placeholder { color: var(--graphite); opacity: 0.8; }
+  .term__go { padding: 0.35rem 0.8rem; border-radius: 999px; background: var(--flow); color: var(--flow-ink); font-size: 0.72rem; font-weight: 600; }
+  .term__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .term__chips .chip { cursor: pointer; transition: color 0.2s, border-color 0.2s; }
+  .term__chips .chip:hover { color: var(--ink); border-color: var(--flow); }
+</style>
+
+<script>
+  import { MOTTO, FUN_FACT, LANGUAGES, HOBBIES, AVAILABILITY } from '../../data/profile';
+  import { LINKS } from '../../config';
+
+  const root = document.querySelector<HTMLElement>('[data-term]');
+  if (root) {
+    const screen = root.querySelector<HTMLElement>('[data-screen]')!;
+    root.querySelector('[data-win]')!.addEventListener('click', (e) => { if (!(e.target as Element).closest('button')) input.focus({ preventScroll: true }); });
+    const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+    const input = form.querySelector('input')!;
+    const say = root.querySelector<HTMLElement>('[data-say]')!;
+    const hist: string[] = []; let hi = 0;
+
+    const C: Record<string, () => string[] | null> = {
+      help: () => ['commands: whoami, motto, funfact, languages, hobbies, skills, chaat, coffee, hire, sudo, ls, clear'],
+      whoami: () => ['Meghana Badiger · data engineer · Bengaluru', 'Builds lakehouse pipelines on Azure and AWS. Gold medallist. Part-time stylist for spreadsheets.'],
+      motto: () => [`"${MOTTO}"`],
+      funfact: () => [FUN_FACT],
+      languages: () => LANGUAGES.map((l) => `${l.name.padEnd(9)} ${l.level}`),
+      hobbies: () => [HOBBIES.join(' · ')],
+      skills: () => ['PySpark · Databricks · Delta Lake · Data Factory · Glue · Redshift · dbt · Kafka · Airflow · SQL'],
+      chaat: () => ['crispy_corn.recipe: loading…', 'shop opening: TBD · world domination: scheduled right after'],
+      coffee: () => ['ERROR: incompatible fuel source. Try: chaat'],
+      ls: () => ['work/  pipeline/  about/  contact/  resume.pdf  secrets/', 'secrets/: permission denied'],
+      sudo: () => ['Nice try. This lakehouse is read-only, and Delta time travel would undo it anyway.'],
+      hire: () => { setTimeout(() => (location.href = '/contact/'), 900); return [`Excellent decision. Notice period: ${AVAILABILITY.notice}. Opening contact…`]; },
+      email: () => [LINKS.email],
+      clear: () => { screen.innerHTML = ''; return null; },
+    };
+
+    const line = (text: string, cls: string) => {
+      const p = document.createElement('p');
+      p.className = `term__line ${cls}`;
+      p.textContent = text;
+      screen.append(p);
+    };
+    const run = (raw: string) => {
+      const cmd = raw.trim().toLowerCase();
+      if (!cmd) return;
+      hist.push(cmd); hi = hist.length;
+      line(cmd, 'term__cmd');
+      const fn = C[cmd] ?? (cmd.startsWith('rm ') || cmd.startsWith('drop') ? C.sudo : null);
+      const out = fn ? fn() : [`command not found: ${cmd}. try: help`];
+      if (out) out.forEach((o) => line(o, fn ? 'term__out' : 'term__err'));
+      if (out) say.textContent = out.join(' ');
+      screen.scrollTop = screen.scrollHeight;
+    };
+    form.addEventListener('submit', (e) => { e.preventDefault(); run(input.value); input.value = ''; });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp' && hi > 0) { input.value = hist[--hi]; e.preventDefault(); }
+      if (e.key === 'ArrowDown') { hi = Math.min(hist.length, hi + 1); input.value = hist[hi] ?? ''; e.preventDefault(); }
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-cmd]').forEach((b) => b.addEventListener('click', () => run(b.dataset.cmd!)));
+  }
+</script>

@@ -22,3 +22,14 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# single-file copies for sharing (not part of the site)
+share/
+
+# private notes and working files (never published)
+content/
+CONTENT_BRIEF*.md
+Claude outputs/
+.claude/
+CLAUDE.md
+AGENTS.md

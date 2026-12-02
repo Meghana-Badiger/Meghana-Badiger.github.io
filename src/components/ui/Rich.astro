@@ -1,0 +1,8 @@
+---
+/** Renders text with {icon} tokens as animated icons. */
+import Ico from './Ico.astro';
+interface Props { text: string; as?: string; class?: string }
+const { text, as: Tag = 'p', class: cls } = Astro.props;
+const parts = text.split(/\{(\w+)\}/);
+---
+<Tag class={cls}>{parts.map((p, i) => (i % 2 ? <Ico name={p} /> : p))}</Tag>

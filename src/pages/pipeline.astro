@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Career from '../components/pipeline/Career.astro';
+import PageEnd from '../components/end/PageEnd.astro';
+import QualityCheck from '../components/toys/QualityCheck.astro';
+---
+<BaseLayout title="Pipeline · Meghana Badiger" description="Meghana Badiger's career, drawn as a data pipeline: sources, quality gates, layers and consumers.">
+  <div class="page container">
+    <header class="head">
+      <h1 class="page-title" data-hero-line>Career pipeline</h1>
+      <p class="page-lead" data-hero-line>My career as a data pipeline. Press Run, hover a step to trace it, or click it for details.</p>
+    </header>
+    <div class="wrap" data-reveal><Career /></div>
+  </div>
+  <PageEnd rows="17">
+    <QualityCheck />
+  </PageEnd>
+</BaseLayout>
+<style>
+  .head { margin-block-end: clamp(3rem, 2rem + 4vw, 5rem); }
+  .wrap { padding-block-end: clamp(5rem, 4rem + 4vw, 8rem); }
+</style>

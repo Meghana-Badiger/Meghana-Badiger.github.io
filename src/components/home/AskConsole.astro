@@ -1,0 +1,204 @@
+---
+/**
+ * Ask Meghana — a chat for recruiters with a live natural-language → SQL engine.
+ * English mode: plain-English questions, friendly answers, the SQL behind each answer on request.
+ * SQL mode: raw queries over the same tables, for engineers.
+ */
+import { STARTERS } from '../../lib/ask';
+---
+<div class="ask" data-ask data-mode="en">
+  <div class="ask__bar">
+    <span class="ask__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="mono ask__name">ask-meghana</span>
+    <div class="ask__mode" role="radiogroup" aria-label="Question mode">
+      <span class="ask__thumb" aria-hidden="true"></span>
+      <button type="button" role="radio" aria-checked="true" data-set="en">English</button>
+      <button type="button" role="radio" aria-checked="false" data-set="sql">SQL</button>
+    </div>
+  </div>
+
+  <div class="ask__log" data-log data-lenis-prevent aria-live="polite">
+    <div class="msg msg--bot">
+      <p>Hi! Ask me anything about Meghana: availability, skills, projects, education. I turn your question into SQL, run it on her profile, and answer in plain English.</p>
+    </div>
+  </div>
+
+  <div class="ask__chips" data-chips>
+    {STARTERS.map((s) => <button type="button" class="ask__chip" data-q={s}>{s}</button>)}
+  </div>
+
+  <form class="ask__in" data-form>
+    <label for="ask-input" class="visually-hidden">Your question</label>
+    <span class="ask__prompt mono" aria-hidden="true" data-prompt>Ask</span>
+    <input id="ask-input" autocomplete="off" spellcheck="true" enterkeyhint="send" placeholder="e.g. Is she open to work?" />
+    <button type="submit" class="ask__send" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg></button>
+  </form>
+</div>
+
+<style>
+  .ask { display: flex; flex-direction: column; border: 1px solid var(--rule); border-radius: 22px; background: color-mix(in srgb, var(--panel) 82%, transparent); backdrop-filter: blur(14px); overflow: hidden; box-shadow: 0 40px 90px -45px rgb(0 0 0 / 0.7); }
+  .ask__bar { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; border-block-end: 1px solid var(--rule); }
+  .ask__dots { display: flex; gap: 6px; } .ask__dots i { inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--steel-soft); }
+  .ask__name { color: var(--graphite); font-size: 0.78rem; }
+  .ask__mode { position: relative; margin-inline-start: auto; display: flex; padding: 3px; border-radius: 999px; border: 1px solid var(--rule); }
+  .ask__mode button { position: relative; z-index: 1; padding: 0.3rem 0.85rem; font-size: 0.78rem; font-weight: 500; color: var(--graphite); transition: color 0.2s; }
+  .ask__mode button[aria-checked='true'] { color: var(--flow-ink); }
+  .ask__thumb { position: absolute; inset: 3px auto 3px 3px; inline-size: calc(50% - 3px); border-radius: 999px; background: var(--flow); transition: transform 0.3s var(--ease-out); }
+  .ask[data-mode='sql'] .ask__thumb { transform: translateX(100%); }
+
+  .ask__log { block-size: clamp(18rem, 42vh, 24rem); overflow-y: auto; padding: 1.1rem; display: flex; flex-direction: column; gap: 0.85rem; scrollbar-width: thin; }
+  .ask__log :global(.msg) { max-inline-size: 88%; padding: 0.75rem 1rem; border-radius: 16px; font-size: 0.95rem; line-height: 1.55; animation: msg-in 0.35s var(--ease-out) both; }
+  .ask__log :global(.msg p + p) { margin-block-start: 0.35rem; }
+  .ask__log :global(.msg--bot) { align-self: flex-start; background: color-mix(in srgb, var(--ink) 5%, transparent); border: 1px solid var(--rule); border-end-start-radius: 4px; }
+  .ask__log :global(.msg--me) { align-self: flex-end; background: var(--flow); color: var(--flow-ink); border-end-end-radius: 4px; font-weight: 500; }
+  .ask__log :global(.msg--me.is-sql) { font-family: var(--font-machine); font-size: 0.8rem; font-weight: 400; }
+  .ask__log :global(.msg a) { color: var(--flow); text-decoration: underline; text-underline-offset: 0.2em; }
+  @keyframes msg-in { from { opacity: 0; transform: translateY(8px); } }
+
+  /* NL → SQL mini pipeline shown while "thinking" */
+  .ask__log :global(.run) { align-self: flex-start; display: flex; align-items: center; gap: 0.4rem; font-family: var(--font-machine); font-size: 0.68rem; color: var(--graphite); }
+  .ask__log :global(.run span) { padding: 0.2rem 0.5rem; border-radius: 999px; border: 1px solid var(--rule); transition: color 0.2s, border-color 0.2s, background-color 0.2s; }
+  .ask__log :global(.run span.is-on) { color: var(--flow); border-color: var(--flow); }
+  .ask__log :global(.run span.is-done) { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+  .ask__log :global(.run i) { inline-size: 10px; block-size: 1px; background: var(--rule); }
+
+  .ask__log :global(details) { margin-block-start: 0.6rem; font-size: 0.8rem; }
+  .ask__log :global(summary) { cursor: pointer; color: var(--graphite); font-family: var(--font-machine); font-size: 0.72rem; list-style: none; }
+  .ask__log :global(summary::before) { content: '▸ '; color: var(--flow); }
+  .ask__log :global(details[open] summary::before) { content: '▾ '; }
+  .ask__log :global(.sql) { margin-block-start: 0.5rem; padding: 0.6rem 0.75rem; border-radius: 10px; background: color-mix(in srgb, var(--paper) 70%, transparent); font-family: var(--font-machine); font-size: 0.74rem; white-space: pre-wrap; word-break: break-word; }
+  .ask__log :global(.t-kw) { color: var(--flow); }
+  .ask__log :global(.t-str) { color: var(--ok); }
+  .ask__log :global(.t-com) { color: var(--graphite); }
+  .ask__log :global(.tbl-wrap) { margin-block-start: 0.5rem; overflow-x: auto; }
+  .ask__log :global(table) { border-collapse: collapse; font-family: var(--font-machine); font-size: 0.7rem; }
+  .ask__log :global(th) { text-align: start; color: var(--flow); font-weight: 500; padding: 0.3rem 0.8rem 0.3rem 0; border-block-end: 1px solid var(--rule); white-space: nowrap; }
+  .ask__log :global(td) { padding: 0.3rem 0.8rem 0.3rem 0; border-block-end: 1px solid var(--rule); vertical-align: top; }
+  .ask__log :global(.meta) { margin-block-start: 0.4rem; font-family: var(--font-machine); font-size: 0.68rem; color: var(--graphite); }
+  .ask__log :global(.err) { color: var(--alarm); }
+  .ask__log :global(.typing) { align-self: flex-start; display: flex; gap: 4px; padding: 0.8rem 1rem; }
+  .ask__log :global(.typing i) { inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--graphite); animation: bob 1s infinite; }
+  .ask__log :global(.typing i:nth-child(2)) { animation-delay: 0.15s; } .ask__log :global(.typing i:nth-child(3)) { animation-delay: 0.3s; }
+  @keyframes bob { 40% { transform: translateY(-4px); opacity: 1; } 0%, 80%, 100% { opacity: 0.4; } }
+
+  .ask__chips { display: flex; gap: 0.45rem; padding: 0.75rem 1.1rem; border-block-start: 1px solid var(--rule); overflow-x: auto; scrollbar-width: none; }
+  .ask__chips :global(.ask__chip) { flex: none; padding: 0.4rem 0.8rem; border-radius: 999px; border: 1px solid var(--rule); font-size: 0.8rem; color: var(--graphite); white-space: nowrap; transition: color 0.2s, border-color 0.2s; }
+  .ask__chips :global(.ask__chip:hover) { color: var(--ink); border-color: var(--flow); }
+  .ask[data-mode='sql'] .ask__chips :global(.ask__chip) { font-family: var(--font-machine); font-size: 0.72rem; }
+
+  .ask__in { display: flex; align-items: center; gap: 0.6rem; margin: 0 0.75rem 0.75rem; padding: 0.4rem 0.4rem 0.4rem 0.9rem; border: 1px solid var(--rule); border-radius: 999px; background: color-mix(in srgb, var(--paper) 60%, transparent); transition: border-color 0.2s, box-shadow 0.2s; }
+  .ask__in:focus-within { border-color: var(--flow); box-shadow: 0 0 0 4px rgb(var(--flow-glow) / 0.12); }
+  .ask__prompt { color: var(--flow); font-size: 0.75rem; }
+  .ask__in input { flex: 1; min-inline-size: 0; background: none; border: 0; outline: none; font-size: 0.98rem; caret-color: var(--flow); }
+  .ask[data-mode='sql'] .ask__in input { font-family: var(--font-machine); font-size: 0.85rem; }
+  .ask__send { display: grid; place-items: center; inline-size: 2.4rem; block-size: 2.4rem; border-radius: 50%; background: var(--flow); color: var(--flow-ink); transition: transform 0.2s var(--ease-out); }
+  .ask__send:hover { transform: translateX(2px); }
+  .ask__send svg { inline-size: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+
+<script>
+  import { ask, STARTERS } from '../../lib/ask';
+  import { runQuery, highlight, type Result } from '../../lib/sql';
+
+  function initAsk(root: HTMLElement) {
+    const log = root.querySelector<HTMLElement>('[data-log]')!;
+    const chips = root.querySelector<HTMLElement>('[data-chips]')!;
+    const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+    const input = form.querySelector('input')!;
+    const prompt = root.querySelector<HTMLElement>('[data-prompt]')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
+    const SQL_STARTERS = ['SHOW TABLES;', 'SELECT * FROM availability;', "SELECT title, cloud FROM projects;", "SELECT area FROM skills WHERE tools = 'PySpark';", 'SELECT code, status FROM certifications;'];
+    let busy = false;
+
+    const el = (tag: string, cls?: string, text?: string) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+    const scroll = () => log.scrollTo({ top: log.scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
+
+    // [[label|href]] → link (safe: text nodes only)
+    function rich(text: string) {
+      const p = el('p');
+      text.split(/(\[\[[^\]]+\]\])/).forEach((part) => {
+        const m = part.match(/^\[\[([^|]+)\|([^\]]+)\]\]$/);
+        if (m) { const a = el('a', undefined, m[1]) as HTMLAnchorElement; a.href = m[2]; if (/^https?:/.test(m[2])) { a.target = '_blank'; a.rel = 'noopener'; } p.append(a); }
+        else p.append(part);
+      });
+      return p;
+    }
+    function table(res: Result) {
+      if (res.kind === 'error') return el('p', 'err', res.message);
+      if (res.kind !== 'rows') return el('span');
+      const wrap = el('div', 'tbl-wrap'); const t = el('table');
+      const tr = el('tr'); res.columns.forEach((c) => tr.append(el('th', undefined, c)));
+      const thead = el('thead'); thead.append(tr); t.append(thead);
+      const tb = el('tbody');
+      res.rows.forEach((r) => { const row = el('tr'); res.columns.forEach((c) => row.append(el('td', undefined, String(r[c] ?? '')))); tb.append(row); });
+      t.append(tb); wrap.append(t); return wrap;
+    }
+    function setChips(list: string[]) {
+      chips.innerHTML = '';
+      list.forEach((q) => { const b = el('button', 'ask__chip', q) as HTMLButtonElement; b.type = 'button'; b.dataset.q = q; chips.append(b); });
+    }
+
+    async function pipeline(intent: string) {
+      const run = el('div', 'run');
+      const steps = ['parse', `intent: ${intent}`, 'write SQL', 'run'];
+      steps.forEach((s, i) => { if (i) run.append(el('i')); run.append(el('span', undefined, s)); });
+      log.append(run); scroll();
+      const spans = [...run.querySelectorAll('span')];
+      for (const s of spans) { s.classList.add('is-on'); await wait(230); s.classList.replace('is-on', 'is-done'); }
+      await wait(120);
+      run.remove();
+    }
+
+    async function onEnglish(q: string) {
+      const a = ask(q);
+      await pipeline(a.intent);
+      const msg = el('div', 'msg msg--bot');
+      log.append(msg);
+      for (const line of a.text) { msg.append(rich(line)); scroll(); await wait(140); }
+      const d = el('details');
+      const n = a.result && a.result.kind === 'rows' ? `${a.result.rows.length} row${a.result.rows.length === 1 ? '' : 's'}` : 'view query';
+      d.append(el('summary', undefined, `the SQL I ran · ${n}`));
+      const code = el('div', 'sql'); code.innerHTML = highlight(a.sql); d.append(code);
+      if (a.result && a.result.kind === 'rows') d.append(table(a.result));
+      msg.append(d);
+      setChips(a.follow);
+      scroll();
+    }
+    function onSql(q: string) {
+      const r = runQuery(q);
+      const msg = el('div', 'msg msg--bot');
+      if (r.kind === 'rows') { msg.append(table(r)); msg.append(el('p', 'meta', `${r.rows.length} row${r.rows.length === 1 ? '' : 's'} · ${r.ms.toFixed(2)} s`)); }
+      else if (r.kind === 'error') { msg.append(el('p', 'err', r.message)); if (r.hint) msg.append(el('p', 'meta', r.hint)); }
+      else if (r.kind === 'info') r.lines.forEach((l) => msg.append(el('p', undefined, l)));
+      else if (r.kind === 'clear') { log.innerHTML = ''; return; }
+      log.append(msg); scroll();
+    }
+
+    async function send(q: string) {
+      q = q.trim(); if (!q || busy) return;
+      busy = true;
+      const mode = root!.dataset.mode;
+      const me = el('div', `msg msg--me${mode === 'sql' ? ' is-sql' : ''}`, q);
+      log.append(me); scroll();
+      input.value = '';
+      if (mode === 'sql') { await wait(250); onSql(q); }
+      else { const t = el('div', 'typing'); t.innerHTML = '<i></i><i></i><i></i>'; log.append(t); scroll(); await wait(350); t.remove(); await onEnglish(q); }
+      busy = false;
+    }
+
+    form.addEventListener('submit', (e) => { e.preventDefault(); send(input.value); });
+    chips.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-q]'); if (b) send(b.dataset.q!); });
+    root.querySelectorAll<HTMLButtonElement>('[data-set]').forEach((b) => b.addEventListener('click', () => {
+      const m = b.dataset.set!;
+      root.dataset.mode = m;
+      root.querySelectorAll('[data-set]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      prompt.textContent = m === 'sql' ? 'sql>' : 'Ask';
+      input.placeholder = m === 'sql' ? 'SELECT * FROM projects;' : 'e.g. Is she open to work?';
+      setChips(m === 'sql' ? SQL_STARTERS : STARTERS);
+      input.focus({ preventScroll: true });
+    }));
+  }
+  const askRoot = document.querySelector<HTMLElement>('[data-ask]');
+  if (askRoot) initAsk(askRoot);
+</script>

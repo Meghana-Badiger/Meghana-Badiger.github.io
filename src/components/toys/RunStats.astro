@@ -1,0 +1,69 @@
+---
+/** Toy: your visit, logged as a pipeline job run. Nothing leaves the browser. */
+---
+<div class="rs card" data-rs>
+  <div class="rs__head">
+    <div>
+      <p class="eyebrow">extra</p>
+      <h2 class="h2">Your visit</h2>
+      <p class="sub">This visit, logged like a job run. Nothing leaves your browser.</p>
+    </div>
+    <p class="rs__state mono"><span class="lamp" aria-hidden="true"></span><span data-state>running</span></p>
+  </div>
+  <dl class="rs__grid mono">
+    <div><dt>job_id</dt><dd data-k="id">run_0000</dd></div>
+    <div><dt>started</dt><dd data-k="start">--:--</dd></div>
+    <div><dt>pages_read</dt><dd data-k="pages">1</dd></div>
+    <div><dt>duration</dt><dd data-k="time">0s</dd></div>
+    <div><dt>scrolled</dt><dd data-k="scroll">0%</dd></div>
+    <div><dt>theme</dt><dd data-k="theme">dusk</dd></div>
+    <div><dt>viewport</dt><dd data-k="vp">0×0</dd></div>
+    <div><dt>your_time</dt><dd data-k="local">--:--</dd></div>
+  </dl>
+  <div class="rs__bar" aria-hidden="true"><span data-bar></span></div>
+</div>
+
+<style>
+  .rs { padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); display: grid; gap: 1.75rem; }
+  .rs__head { display: flex; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; align-items: start; }
+  .rs__state { display: inline-flex; gap: 0.5rem; align-items: center; padding: 0.4rem 0.8rem; border: 1px solid var(--rule); border-radius: 999px; color: var(--graphite); }
+  .lamp { inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--warn); animation: blink 1.2s infinite; }
+  .rs.is-done .lamp { background: var(--ok); animation: none; }
+  @keyframes blink { 50% { opacity: 0.3; } }
+  .rs__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; }
+  .rs__grid div { background: var(--panel); padding: 1rem 1.1rem; display: grid; gap: 0.3rem; }
+  .rs__grid dt { color: var(--graphite); font-size: 0.7rem; }
+  .rs__grid dd { margin: 0; font-size: 1.05rem; color: var(--ink); }
+  .rs__bar { block-size: 4px; border-radius: 999px; background: var(--rule); overflow: hidden; }
+  .rs__bar span { display: block; block-size: 100%; background: var(--flow); transform-origin: left; transform: scaleX(0); transition: transform 0.4s var(--ease-out); }
+  @media (max-width: 700px) { .rs__grid { grid-template-columns: repeat(2, 1fr); } }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-rs]');
+  if (root) {
+    const k = (n: string) => root.querySelector<HTMLElement>(`[data-k="${n}"]`)!;
+    const get = (s: string) => { try { return sessionStorage.getItem(s); } catch { return null; } };
+    const start = Number(get('mb-start')) || Date.now();
+    const pages = JSON.parse(get('mb-pages') || '[]').length || 1;
+    const hh = (d: Date) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    k('id').textContent = `run_${String(start).slice(-4)}`;
+    k('start').textContent = hh(new Date(start));
+    k('pages').textContent = `${pages} / 5`;
+    const fmt = (s: number) => (s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`);
+    const tick = () => {
+      k('time').textContent = fmt(Math.round((Date.now() - start) / 1000));
+      k('local').textContent = hh(new Date());
+      k('theme').textContent = document.documentElement.dataset.theme === 'light' ? 'day' : 'dusk';
+      k('vp').textContent = `${innerWidth}×${innerHeight}`;
+    };
+    tick(); setInterval(tick, 1000);
+    const bar = root.querySelector<HTMLElement>('[data-bar]')!;
+    addEventListener('run:stats', (e: any) => {
+      const s = e.detail.scroll;
+      k('scroll').textContent = `${s}%`;
+      bar.style.transform = `scaleX(${s / 100})`;
+      if (s >= 98) { root.classList.add('is-done'); root.querySelector('[data-state]')!.textContent = 'succeeded'; }
+    });
+  }
+</script>

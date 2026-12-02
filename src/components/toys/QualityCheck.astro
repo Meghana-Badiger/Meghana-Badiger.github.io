@@ -1,0 +1,116 @@
+---
+/**
+ * Toy: run data-quality checks on a tiny table, watch them pass or fail, then fix and rerun.
+ */
+const ROWS = [
+  { id: '101', name: 'Asha', city: 'Bengaluru', joined: '2025-07-01' },
+  { id: '102', name: 'Ravi', city: 'Pune', joined: '2025-13-04' },
+  { id: '102', name: 'Ravi', city: 'Pune', joined: '2025-13-04' },
+  { id: '104', name: '', city: 'Hyderabad', joined: '2025-08-19' },
+  { id: '105', name: 'Neha', city: 'Bangalore', joined: '2025-09-02' },
+];
+const CHECKS = [
+  { key: 'unique', label: 'id is unique', bad: [2] },
+  { key: 'notnull', label: 'name is not null', bad: [3] },
+  { key: 'date', label: 'joined is a valid date', bad: [1, 2] },
+  { key: 'allowed', label: 'city in allowed values', bad: [4] },
+];
+---
+<div class="dq card" data-dq>
+  <div class="dq__head">
+    <div>
+      <p class="eyebrow">extra</p>
+      <h2 class="h2">Data quality check</h2>
+      <p class="sub">Run the checks, then fix the failures and run them again.</p>
+    </div>
+    <div class="dq__btns">
+      <button class="btn btn--amber" type="button" data-run>Run checks</button>
+      <button class="btn" type="button" data-fix disabled>Fix &amp; rerun</button>
+    </div>
+  </div>
+  <div class="dq__body">
+    <div class="dq__table" data-lenis-prevent>
+      <table class="mono">
+        <thead><tr><th>id</th><th>name</th><th>city</th><th>joined</th></tr></thead>
+        <tbody>
+          {ROWS.map((r, i) => (
+            <tr data-row={i}><td>{r.id}</td><td data-c="name">{r.name || 'NULL'}</td><td data-c="city">{r.city}</td><td data-c="joined">{r.joined}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <ul class="dq__checks" role="list">
+      {CHECKS.map((c) => (
+        <li data-check={c.key} data-bad={c.bad.join(',')}><span class="dq__lamp" aria-hidden="true"></span><span class="mono">{c.label}</span><span class="dq__res mono" data-res>waiting</span></li>
+      ))}
+    </ul>
+  </div>
+  <p class="dq__score mono" data-score aria-live="polite">0 / 4 checks run</p>
+</div>
+
+<style>
+  .dq { padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); display: grid; gap: 1.75rem; }
+  .dq__head { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; flex-wrap: wrap; }
+  .dq__btns { display: flex; gap: 0.5rem; }
+  .dq__btns .btn:disabled { opacity: 0.4; pointer-events: none; }
+  .dq__body { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 1.5rem; align-items: start; }
+  .dq__table { overflow-x: auto; border: 1px solid var(--rule); border-radius: 14px; }
+  table { inline-size: 100%; border-collapse: collapse; font-size: 0.78rem; }
+  th { text-align: start; color: var(--flow); font-weight: 500; padding: 0.7rem 0.9rem; border-block-end: 1px solid var(--rule); }
+  td { padding: 0.6rem 0.9rem; border-block-end: 1px solid var(--rule); transition: background-color 0.3s, color 0.3s; }
+  tr:last-child td { border-block-end: 0; }
+  tr.is-bad td { background: color-mix(in srgb, var(--alarm) 12%, transparent); }
+  tr.is-gone { opacity: 0.25; text-decoration: line-through; }
+  td.is-fixed { color: var(--ok); }
+  .dq__checks { display: grid; gap: 0.6rem; }
+  .dq__checks li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.75rem; padding: 0.8rem 1rem; border: 1px solid var(--rule); border-radius: 12px; font-size: 0.8rem; transition: border-color 0.3s; }
+  .dq__lamp { inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--steel); }
+  .dq__res { color: var(--graphite); font-size: 0.72rem; }
+  li.is-running .dq__lamp { background: var(--warn); animation: blink 0.6s infinite; }
+  li.is-pass { border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+  li.is-pass .dq__lamp { background: var(--ok); } li.is-pass .dq__res { color: var(--ok); }
+  li.is-fail { border-color: color-mix(in srgb, var(--alarm) 40%, transparent); }
+  li.is-fail .dq__lamp { background: var(--alarm); } li.is-fail .dq__res { color: var(--alarm); }
+  @keyframes blink { 50% { opacity: 0.3; } }
+  .dq__score { color: var(--graphite); }
+  @media (max-width: 760px) { .dq__body { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-dq]');
+  if (root) {
+    const run = root.querySelector<HTMLButtonElement>('[data-run]')!;
+    const fix = root.querySelector<HTMLButtonElement>('[data-fix]')!;
+    const score = root.querySelector<HTMLElement>('[data-score]')!;
+    const checks = [...root.querySelectorAll<HTMLElement>('[data-check]')];
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-row]')];
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms));
+    let fixed = false;
+
+    async function go() {
+      run.disabled = fix.disabled = true;
+      rows.forEach((r) => r.classList.remove('is-bad'));
+      let pass = 0;
+      for (const c of checks) {
+        c.className = 'is-running'; c.querySelector('[data-res]')!.textContent = 'running';
+        await wait(550);
+        const bad = fixed ? [] : (c.dataset.bad || '').split(',').filter(Boolean).map(Number);
+        bad.forEach((i) => rows[i].classList.add('is-bad'));
+        c.className = bad.length ? 'is-fail' : 'is-pass';
+        c.querySelector('[data-res]')!.textContent = bad.length ? `${bad.length} failed` : 'passed';
+        if (!bad.length) pass++;
+        score.textContent = `${pass} / ${checks.indexOf(c) + 1} checks passed`;
+      }
+      score.textContent = pass === checks.length ? '4 / 4 checks passed · table promoted to gold' : `${pass} / 4 checks passed · fix before promoting`;
+      run.disabled = false; fix.disabled = fixed;
+    }
+    run.addEventListener('click', go);
+    fix.addEventListener('click', async () => {
+      fixed = true;
+      rows[2].classList.add('is-gone');
+      const set = (r: number, c: string, v: string) => { const td = rows[r].querySelector<HTMLElement>(`[data-c="${c}"]`)!; td.textContent = v; td.classList.add('is-fixed'); };
+      set(1, 'joined', '2025-04-13'); set(3, 'name', 'Unknown'); set(4, 'city', 'Bengaluru');
+      await wait(300); go();
+    });
+  }
+</script>

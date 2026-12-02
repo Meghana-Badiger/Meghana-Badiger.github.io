@@ -1,0 +1,303 @@
+---
+/**
+ * Career pipeline v2:
+ *  - six stage lanes, nodes as equipment (tanks for bronze/silver, gates, outlets)
+ *  - glowing pipes with flowing packets
+ *  - "Run pipeline": stages light up in order like a real job run (auto-runs once in view)
+ *  - hover/focus a node to trace its lineage (upstream + downstream)
+ *  - click a node for its details panel
+ */
+import fs from 'node:fs';
+import { STAGES, NODES as RAW, EDGES } from '../../data/career';
+// Certificate files are optional: buttons appear only for files that exist in public/
+const NODES = RAW.map((n) => n.cert ? { ...n, cert: { ...n.cert,
+  hasFile: fs.existsSync(`public${n.cert.file}`),
+  preview: fs.existsSync(`public${n.cert.file.replace('.pdf', '.png')}`) ? n.cert.file.replace('.pdf', '.png') : '' } } : n);
+---
+<div class="cp" data-cp>
+  <div class="cp__bar">
+    <button type="button" class="btn btn--amber" data-run><span class="cp__play" aria-hidden="true">▶</span> Run pipeline</button>
+    <p class="cp__status mono" aria-live="polite"><span class="lamp" data-lamp aria-hidden="true"></span><span data-status>idle · hover a node to trace its lineage</span></p>
+  </div>
+
+  <div class="cp__stage-area">
+    <svg class="cp__pipes" data-pipes aria-hidden="true">
+      <defs>
+        <linearGradient id="cp-grad" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stop-color="var(--flow)" stop-opacity="0.15" />
+          <stop offset="1" stop-color="var(--flow)" stop-opacity="0.9" />
+        </linearGradient>
+        <filter id="cp-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" /></filter>
+      </defs>
+      <g data-g></g>
+    </svg>
+    <div class="cp__grid">
+      {STAGES.map((s, i) => (
+        <div class={`cp__col cp__col--${s.key}`} data-col={i}>
+          <p class="cp__stage mono"><span class="cp__idx">{String(i + 1).padStart(2, '0')}</span>{s.label}<span class="cp__tick" data-tick aria-hidden="true"></span></p>
+          <ul class="cp__nodes" role="list">
+            {NODES.filter((n) => n.stage === s.key).map((n) => (
+              <li>
+                <button type="button" class={`cp__node cp__node--${n.stage} ${n.state ? `is-${n.state}` : ''}`} data-node={n.id} data-col={i} aria-haspopup="dialog">
+                  {(n.stage === 'bronze' || n.stage === 'silver') && <span class="cp__liquid" aria-hidden="true"></span>}
+                  <span class="cp__lamp" aria-hidden="true"></span>
+                  <span class="cp__label">{n.label}</span>
+                  <span class="cp__sub mono">{n.sub}</span>
+                  {n.cert && <span class="cp__badge mono" aria-label="certificate available">certificate</span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <aside class="cp__panel" data-panel role="dialog" aria-modal="false" aria-labelledby="cp-title" hidden>
+    <button class="cp__close" type="button" data-close aria-label="Close details">×</button>
+    <p class="mono amber" data-kind></p>
+    <h3 id="cp-title" data-title></h3>
+    <ul role="list" data-facts></ul>
+    <div class="cp__cert" data-cert hidden>
+
+      <p class="mono cp__cid">credential id <b data-cert-id></b></p>
+      <div class="cp__btns">
+        <a class="btn btn--amber" href="/pipeline/" data-cert-open target="_blank" rel="noopener">View certificate</a>
+        <a class="btn" href="/pipeline/" data-cert-dl download>Download PDF ↓</a>
+        <a class="btn" href="/pipeline/" data-cert-verify target="_blank" rel="noopener">Verify on Microsoft Learn ↗</a>
+      </div>
+      <a class="cp__thumb" href="/pipeline/" data-cert-thumb target="_blank" rel="noopener" hidden><img data-cert-img alt="" loading="lazy" /></a>
+    </div>
+    <a class="btn" href="/pipeline/" data-link hidden>Open <span class="arr" aria-hidden="true">→</span></a>
+  </aside>
+  <script type="application/json" data-json set:html={JSON.stringify({ NODES, EDGES, STAGES })}></script>
+</div>
+
+<style>
+  .cp { position: relative; }
+  .cp__bar { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; margin-block-end: 1.75rem; }
+  .cp__play { font-size: 0.7rem; }
+  .cp__status { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--graphite); font-size: 0.78rem; }
+  .lamp { inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--steel); flex: none; }
+  .lamp.is-run { background: var(--warn); animation: blink 0.6s infinite; }
+  .lamp.is-ok { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent); }
+  @keyframes blink { 50% { opacity: 0.3; } }
+
+  .cp__stage-area { position: relative; }
+  .cp__pipes { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; overflow: visible; z-index: 3; }
+  .cp__pipes :global(.pipe-bed) { fill: none; stroke: var(--rule); stroke-width: 5; stroke-linecap: round; }
+  .cp__pipes :global(.pipe-flow) { fill: none; stroke: url(#cp-grad); stroke-width: 1.5; stroke-dasharray: 3 9; animation: cp-dash 1.2s linear infinite; opacity: 0.55; transition: opacity 0.3s, stroke-width 0.3s; }
+  .cp__pipes :global(.pipe-glow) { fill: none; stroke: var(--flow); stroke-width: 4; filter: url(#cp-glow); opacity: 0; transition: opacity 0.4s; }
+  @keyframes cp-dash { to { stroke-dashoffset: -12; } }
+  .cp__pipes :global(.pkt) { fill: var(--flow); }
+  .cp__pipes :global(.pkt-trail) { fill: var(--flow); opacity: 0.35; }
+  .cp__pipes :global(g.is-hot .pipe-glow), .cp__pipes :global(g.is-path .pipe-glow) { opacity: 0.85; }
+  .cp__pipes :global(g.is-hot .pipe-flow), .cp__pipes :global(g.is-path .pipe-flow) { opacity: 1; stroke-width: 2.2; }
+  .cp.is-tracing .cp__pipes :global(g:not(.is-path)) { opacity: 0.12; }
+  .cp__pipes :global(g) { transition: opacity 0.3s; }
+
+  .cp__grid { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 3rem); align-items: stretch; }
+  .cp__col { display: grid; grid-template-rows: auto 1fr; gap: 1rem; padding: 0.9rem 0.6rem 1.1rem; border-radius: 20px; background: transparent; border: 1px dashed transparent; transition: border-color 0.4s, background-color 0.4s; }
+  .cp__col.is-done { border-color: color-mix(in srgb, var(--flow) 18%, transparent); }
+  .cp__stage { color: var(--graphite); font-size: 0.72rem; display: flex; align-items: center; gap: 0.45rem; padding-inline: 0.3rem; }
+  .cp__idx { color: var(--flow); }
+  .cp__tick { margin-inline-start: auto; color: var(--ok); font-size: 0.68rem; }
+  .cp__nodes { display: flex; flex-direction: column; justify-content: center; gap: 0.7rem; }
+
+  .cp__node { position: relative; overflow: hidden; inline-size: 100%; display: grid; gap: 0.15rem; text-align: start; padding: 0.85rem 0.85rem 0.85rem 1.85rem; border: 1px solid var(--rule); border-radius: 14px; background: color-mix(in srgb, var(--panel) 90%, transparent); backdrop-filter: blur(6px); transition: border-color 0.25s, transform 0.3s var(--ease-out), opacity 0.3s, box-shadow 0.3s; }
+  .cp__node:hover, .cp__node:focus-visible, .cp__node.is-on { border-color: var(--flow); transform: translateY(-2px); box-shadow: 0 10px 30px -12px rgb(var(--flow-glow) / 0.5); }
+  .cp.is-tracing .cp__node:not(.is-path) { opacity: 0.3; }
+  .cp__node.is-path { border-color: color-mix(in srgb, var(--flow) 70%, transparent); }
+  .cp__node.is-pop { animation: pop 0.5s var(--ease-out); }
+  @keyframes pop { 40% { transform: scale(1.06); box-shadow: 0 0 0 6px rgb(var(--flow-glow) / 0.18); } }
+  .cp__lamp { position: absolute; left: 0.85rem; top: 1.12rem; inline-size: 7px; block-size: 7px; border-radius: 50%; background: var(--steel); transition: background-color 0.3s; z-index: 1; }
+  .cp__node.is-done .cp__lamp, .cp__node.is-ok .cp__lamp { background: var(--ok); }
+  .cp__node.is-warn .cp__lamp { background: var(--warn); animation: blink 1.6s ease-in-out infinite; }
+  .cp__label { position: relative; z-index: 1; font-size: 0.9rem; font-weight: 500; line-height: 1.25; }
+  .cp__sub { position: relative; z-index: 1; font-size: 0.68rem; color: var(--graphite); }
+  .cp__node--gate { border-style: dashed; }
+  .cp__node--gold { border-color: color-mix(in srgb, var(--gold) 35%, var(--rule)); }
+  .cp__node--serve { border-radius: 14px 30px 30px 14px; }
+
+  /* Tanks: bronze + silver hold "liquid" with a slow wave */
+  .cp__node--bronze, .cp__node--silver { padding-block: 2.2rem; border-radius: 20px; }
+  .cp__node--bronze { --liq: var(--bronze); border-color: color-mix(in srgb, var(--bronze) 50%, transparent); }
+  .cp__node--silver { --liq: var(--silver); border-color: color-mix(in srgb, var(--silver) 50%, transparent); }
+  .cp__liquid { position: absolute; inset: auto 0 0 0; block-size: 42%; background: color-mix(in srgb, var(--liq) 22%, transparent); transition: block-size 1s var(--ease-out); }
+  .cp__node.is-done .cp__liquid { block-size: 62%; }
+  .cp__liquid::before { content: ''; position: absolute; inset: 0 0 auto 0; block-size: 1px; background: color-mix(in srgb, var(--liq) 70%, transparent); }
+  .cp__liquid::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.08) 50%, transparent 70%) 0 0 / 200% 100%; animation: sheen 3.5s linear infinite; }
+  @keyframes sheen { to { background-position: -200% 0; } }
+
+  .cp__panel { position: fixed; z-index: 70; inset: auto 1.25rem 1.25rem auto; inline-size: min(380px, calc(100vw - 2.5rem)); padding: 1.6rem; border-radius: 22px; border: 1px solid color-mix(in srgb, var(--flow) 40%, var(--rule)); background: color-mix(in srgb, var(--panel) 94%, transparent); backdrop-filter: blur(16px); box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.7); display: grid; gap: 0.8rem; justify-items: start; }
+  .cp__panel:not([hidden]) { animation: panel-in 0.35s var(--ease-out); }
+  @keyframes panel-in { from { opacity: 0; transform: translateY(14px) scale(0.98); } }
+  .cp__panel h3 { font-size: 1.35rem; }
+  .cp__panel ul { display: grid; gap: 0.5rem; color: var(--graphite); }
+  .cp__panel li { padding-inline-start: 1.1rem; position: relative; }
+  .cp__panel li::before { content: ''; position: absolute; left: 0; top: 0.7em; inline-size: 0.5rem; block-size: 1px; background: var(--flow); }
+  .cp__badge { position: relative; z-index: 1; justify-self: start; white-space: nowrap; margin-block-start: 0.35rem; padding: 0.12rem 0.45rem; border-radius: 6px; font-size: 0.62rem; color: var(--flow); border: 1px solid color-mix(in srgb, var(--flow) 45%, transparent); }
+  .cp__cert { display: grid; gap: 0.8rem; inline-size: 100%; }
+  .cp__thumb { display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--rule); transition: transform 0.3s var(--ease-out), border-color 0.3s; }
+  .cp__thumb:hover { transform: scale(1.02); border-color: var(--flow); }
+  .cp__thumb img { inline-size: 100%; block-size: auto; }
+  .cp__cid { font-size: 0.72rem; color: var(--graphite); }
+  .cp__cid b { color: var(--ink); font-weight: 500; letter-spacing: 0.04em; }
+  .cp__btns { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .cp__btns .btn { min-block-size: 2.4rem; padding: 0 1rem; font-size: 0.85rem; }
+  .cp__panel.has-cert { inline-size: min(440px, calc(100vw - 2.5rem)); }
+  .cp__panel { max-block-size: calc(100vh - 7rem); overflow-y: auto; }
+  .cp__close { position: absolute; inset: 0.75rem 0.9rem auto auto; font-size: 1.4rem; color: var(--graphite); line-height: 1; }
+  .cp__close:hover { color: var(--ink); }
+
+  @media (max-width: 960px) {
+    .cp__pipes { display: none; }
+    .cp__grid { grid-template-columns: 1fr; gap: 1.75rem; }
+    .cp__col { position: relative; }
+    .cp__col:not(:last-child)::after { content: ''; position: absolute; left: 50%; bottom: -1.75rem; inline-size: 2px; block-size: 1.75rem; background: linear-gradient(var(--flow), transparent); }
+    .cp__nodes { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
+  }
+  @media (prefers-reduced-motion: reduce) { .cp__pipes :global(.pkt), .cp__pipes :global(.pkt-trail) { display: none; } }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-cp]');
+  if (root) {
+    const { NODES, EDGES, STAGES } = JSON.parse(root.querySelector('[data-json]')!.textContent!);
+    const area = root.querySelector<HTMLElement>('.cp__stage-area')!;
+    const g = root.querySelector<SVGGElement>('[data-g]')!;
+    const panel = root.querySelector<HTMLElement>('[data-panel]')!;
+    document.body.append(panel); // escape transformed ancestors so position: fixed works
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const lamp = root.querySelector<HTMLElement>('[data-lamp]')!;
+    const runBtn = root.querySelector<HTMLButtonElement>('[data-run]')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const NS = 'http://www.w3.org/2000/svg';
+    const btn = (id: string) => root.querySelector<HTMLElement>(`[data-node="${id}"]`)!;
+    const colOf = (id: string) => Number(btn(id).dataset.col);
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
+
+    /* ---- lineage ---- */
+    const up = (id: string, acc = new Set<string>()) => { EDGES.forEach(([a, b]: string[]) => { if (b === id && !acc.has(a)) { acc.add(a); up(a, acc); } }); return acc; };
+    const down = (id: string, acc = new Set<string>()) => { EDGES.forEach(([a, b]: string[]) => { if (a === id && !acc.has(b)) { acc.add(b); down(b, acc); } }); return acc; };
+
+    /* ---- pipes ---- */
+    function draw() {
+      g.innerHTML = '';
+      if (innerWidth <= 960) return;
+      const box = area.getBoundingClientRect();
+      EDGES.forEach(([a, b]: [string, string], i: number) => {
+        const ra = btn(a).getBoundingClientRect(), rb = btn(b).getBoundingClientRect();
+        const x1 = ra.right - box.left, y1 = ra.top + ra.height / 2 - box.top;
+        const x2 = rb.left - box.left, y2 = rb.top + rb.height / 2 - box.top;
+        const mx = (x1 + x2) / 2;
+        const d = `M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`;
+        const grp = document.createElementNS(NS, 'g');
+        grp.dataset.from = a; grp.dataset.to = b; grp.dataset.col = String(colOf(a));
+        for (const cls of ['pipe-bed', 'pipe-glow', 'pipe-flow']) {
+          const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('class', cls);
+          if (cls === 'pipe-bed') p.id = `cp-p-${i}`;
+          grp.append(p);
+        }
+        if (!reduce) {
+          const dur = 2.2 + (i % 4) * 0.35, beg = -(i % 5) * 0.45;
+          [[3, 'pkt', 0], [2.2, 'pkt-trail', 0.08], [1.5, 'pkt-trail', 0.16]].forEach(([r, cls, lag]) => {
+            const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', String(r)); c.setAttribute('class', String(cls));
+            const m = document.createElementNS(NS, 'animateMotion');
+            m.setAttribute('dur', `${dur}s`); m.setAttribute('repeatCount', 'indefinite'); m.setAttribute('begin', `${beg - Number(lag)}s`);
+            const mp = document.createElementNS(NS, 'mpath'); mp.setAttribute('href', `#cp-p-${i}`);
+            m.append(mp); c.append(m); grp.append(c);
+          });
+        }
+        g.append(grp);
+      });
+    }
+    let rt = 0;
+    addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(draw, 120); });
+    document.fonts.ready.then(draw);
+
+    /* ---- trace lineage on hover/focus ---- */
+    function trace(id: string | null) {
+      root!.classList.toggle('is-tracing', !!id);
+      root!.querySelectorAll<HTMLElement>('[data-node]').forEach((n) => n.classList.remove('is-path'));
+      g.querySelectorAll('g').forEach((p) => p.classList.remove('is-path'));
+      if (!id) return;
+      const set = new Set([id, ...up(id), ...down(id)]);
+      set.forEach((n) => btn(n).classList.add('is-path'));
+      g.querySelectorAll<SVGGElement>('g').forEach((p) => { if (set.has(p.dataset.from!) && set.has(p.dataset.to!)) p.classList.add('is-path'); });
+    }
+    root.querySelectorAll<HTMLElement>('[data-node]').forEach((b) => {
+      b.addEventListener('pointerenter', () => trace(b.dataset.node!));
+      b.addEventListener('pointerleave', () => trace(null));
+      b.addEventListener('focus', () => trace(b.dataset.node!));
+      b.addEventListener('blur', () => trace(null));
+    });
+
+    /* ---- run the pipeline ---- */
+    let running = false;
+    async function run() {
+      if (running) return;
+      running = true; runBtn.disabled = true;
+      root!.querySelectorAll('.is-done').forEach((el) => el.classList.remove('is-done'));
+      root!.querySelectorAll<HTMLElement>('[data-tick]').forEach((t) => (t.textContent = ''));
+      lamp.className = 'lamp is-run';
+      const t0 = performance.now();
+      for (let i = 0; i < STAGES.length; i++) {
+        status.textContent = `running · stage ${i + 1}/${STAGES.length} · ${STAGES[i].label.toLowerCase()}`;
+        const col = root!.querySelector<HTMLElement>(`.cp__col[data-col="${i}"]`)!;
+        const nodes = [...col.querySelectorAll<HTMLElement>('[data-node]')];
+        for (const n of nodes) { n.classList.add('is-done', 'is-pop'); setTimeout(() => n.classList.remove('is-pop'), 500); await wait(90); }
+        col.classList.add('is-done');
+        col.querySelector<HTMLElement>('[data-tick]')!.textContent = `✓ ${(0.2 + nodes.length * 0.09).toFixed(1)}s`;
+        const pipes = [...g.querySelectorAll<SVGGElement>(`g[data-col="${i}"]`)];
+        pipes.forEach((p) => p.classList.add('is-hot'));
+        await wait(420);
+        pipes.forEach((p) => p.classList.remove('is-hot'));
+      }
+      const secs = ((performance.now() - t0) / 1000).toFixed(1);
+      lamp.className = 'lamp is-ok';
+      status.textContent = `run succeeded in ${secs}s · ${NODES.length} nodes · 2 of 3 gates passed, 1 in progress`;
+      running = false; runBtn.disabled = false;
+      runBtn.innerHTML = '<span class="cp__play" aria-hidden="true">↻</span> Run again';
+    }
+    runBtn.addEventListener('click', run);
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); setTimeout(run, 400); } }, { threshold: 0.35 });
+    io.observe(area);
+
+    /* ---- details panel ---- */
+    const kinds: Record<string, string> = { source: 'source', bronze: 'bronze layer', gate: 'quality gate', silver: 'silver layer', gold: 'gold · project', serve: 'serve' };
+    let current: HTMLElement | null = null;
+    function open(id: string) {
+      const n = NODES.find((x: any) => x.id === id);
+      root!.querySelectorAll('.cp__node').forEach((el) => el.classList.toggle('is-on', el === btn(id)));
+      panel.querySelector('[data-kind]')!.textContent = kinds[n.stage];
+      panel.querySelector('[data-title]')!.textContent = n.title;
+      const ul = panel.querySelector('[data-facts]')!; ul.innerHTML = '';
+      n.facts.forEach((f: string) => { const li = document.createElement('li'); li.textContent = f; ul.append(li); });
+      const cert = panel.querySelector<HTMLElement>('[data-cert]')!;
+      cert.hidden = !n.cert; panel.classList.toggle('has-cert', !!n.cert);
+      if (n.cert) {
+        const q = <T extends HTMLElement>(sel: string) => cert.querySelector<T>(sel)!;
+        q('[data-cert-id]').textContent = n.cert.id;
+        const view = q<HTMLAnchorElement>('[data-cert-open]'), dl = q<HTMLAnchorElement>('[data-cert-dl]'), thumb = q<HTMLAnchorElement>('[data-cert-thumb]');
+        view.hidden = dl.hidden = !n.cert.hasFile;
+        if (n.cert.hasFile) { view.href = n.cert.file; dl.href = n.cert.file; dl.setAttribute('download', `Meghana-Badiger-${n.label}.pdf`); }
+        thumb.hidden = !n.cert.preview;
+        if (n.cert.preview) { thumb.href = n.cert.hasFile ? n.cert.file : n.cert.verify; const img = q<HTMLImageElement>('[data-cert-img]'); img.src = n.cert.preview; img.alt = `${n.title} certificate`; }
+        q<HTMLAnchorElement>('[data-cert-verify]').href = n.cert.verify;
+      }
+      const a = panel.querySelector<HTMLAnchorElement>('[data-link]')!;
+      a.hidden = !n.href; if (n.href) { a.href = n.href; const ext = n.href.startsWith('http'); a.target = ext ? '_blank' : ''; a.rel = ext ? 'noopener' : ''; }
+      panel.hidden = false;
+      current = btn(id);
+    }
+    function close() {
+      panel.hidden = true;
+      root!.querySelectorAll('.cp__node').forEach((el) => el.classList.remove('is-on'));
+      current?.focus(); current = null;
+    }
+    root.querySelectorAll<HTMLElement>('[data-node]').forEach((b) => b.addEventListener('click', () => (b.classList.contains('is-on') ? close() : open(b.dataset.node!))));
+    panel.querySelector('[data-close]')!.addEventListener('click', close);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) close(); });
+  }
+</script>

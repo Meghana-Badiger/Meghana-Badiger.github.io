@@ -1,0 +1,147 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageEnd from '../components/end/PageEnd.astro';
+import { LINKS } from '../config';
+import { AVAILABILITY } from '../data/profile';
+---
+<BaseLayout title="Contact · Meghana Badiger" description="Get in touch with Meghana Badiger, data engineer in Bengaluru. Open to data engineering, AI engineering and data science roles.">
+  <div class="page container">
+    <header class="head">
+      <h1 class="page-title" data-hero-line>Contact</h1>
+      <p class="page-lead" data-hero-line>Send me a message below and it lands straight in my inbox. Or email me directly.</p>
+    </header>
+
+    <div class="grid" data-contact data-email={LINKS.email}>
+      <div class="side">
+        <section class="avail card" aria-labelledby="av-t" data-reveal>
+          <p class="mono amber" id="av-t">availability</p>
+          <dl>
+            <div><dt>Notice period</dt><dd>{AVAILABILITY.notice}</dd></div>
+            <div><dt>Roles</dt><dd>{AVAILABILITY.roles.join(' · ')}</dd></div>
+            <div><dt>Work mode</dt><dd>{AVAILABILITY.mode}</dd></div>
+            <div><dt>Cities</dt><dd>{AVAILABILITY.cities.join(' · ')}</dd></div>
+          </dl>
+        </section>
+
+        <div class="reach" data-reveal>
+          <a class="btn btn--amber" href={`mailto:${LINKS.email}`} data-magnetic="0.2">Email me <span class="arr" aria-hidden="true">→</span></a>
+          <button class="btn" type="button" data-copy>Copy email</button>
+          <a class="btn" href={LINKS.resume} target="_blank" rel="noopener">Résumé ↓</a>
+        </div>
+        <p class="mono muted addr" data-reveal>{LINKS.email}</p>
+        <ul class="links" role="list" data-reveal>
+          <li><a href={LINKS.linkedin} target="_blank" rel="noopener"><span>LinkedIn</span><span class="arr" aria-hidden="true">↗</span></a></li>
+          <li><a href={LINKS.github} target="_blank" rel="noopener"><span>GitHub</span><span class="arr" aria-hidden="true">↗</span></a></li>
+          <li><a href={LINKS.leetcode} target="_blank" rel="noopener"><span>LeetCode</span><span class="arr" aria-hidden="true">↗</span></a></li>
+        </ul>
+      </div>
+
+      <form class="composer card" data-composer data-reveal novalidate>
+        <div class="composer__bar mono"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>inbox.sql<span class="composer__status" data-status>ready</span></div>
+        <pre class="composer__sql mono" aria-hidden="true"><code data-sql></code></pre>
+        <div class="fields">
+          <label class="field"><span>Your name</span><input name="name" type="text" autocomplete="name" required maxlength="80" /></label>
+          <label class="field"><span>Your email</span><input name="email" type="email" autocomplete="email" required maxlength="120" /></label>
+          <label class="field field--wide"><span>Message</span><textarea name="message" rows="5" required maxlength="1200"></textarea></label>
+        </div>
+        <div class="composer__foot">
+          <button type="submit" class="btn btn--amber" data-send>Send message <span class="arr" aria-hidden="true">→</span></button>
+          <p class="hint" data-hint>Goes straight to my inbox. I usually reply by email.</p>
+        </div>
+      </form>
+    </div>
+  </div>
+  <p class="toast" role="status" aria-live="polite" data-toast></p>
+  <PageEnd rows="1" cta={false} />
+</BaseLayout>
+
+<style>
+  .head { margin-block-end: clamp(3rem, 2rem + 4vw, 5rem); }
+  .grid { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: start; padding-block-end: clamp(4rem, 3rem + 4vw, 7rem); }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .side { display: grid; gap: 1.5rem; }
+  .avail { padding: 1.6rem; display: grid; gap: 1rem; }
+  .avail dl { display: grid; gap: 0.9rem; }
+  .avail dl div { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; padding-block-end: 0.9rem; border-block-end: 1px solid var(--rule); }
+  .avail dl div:last-child { border: 0; padding: 0; }
+  .avail dt { color: var(--graphite); font-size: 0.9rem; }
+  .avail dd { margin: 0; }
+  .reach { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .links { border-block-start: 1px solid var(--rule); }
+  .links a { display: flex; justify-content: space-between; padding-block: 1rem; border-block-end: 1px solid var(--rule); text-decoration: none; font-size: 1.1rem; transition: color 0.2s, padding 0.3s var(--ease-out); }
+  .links a:hover { color: var(--flow); padding-inline: 0.5rem; }
+  .composer { overflow: hidden; }
+  .composer__bar { display: flex; align-items: center; gap: 0.75rem; padding: 0.9rem 1.1rem; border-block-end: 1px solid var(--rule); color: var(--graphite); }
+  .dots { display: flex; gap: 6px; } .dots i { inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--steel-soft); }
+  .composer__status { margin-inline-start: auto; }
+  .composer[data-state='error'] .composer__status { color: var(--alarm); }
+  .composer[data-state='sent'] .composer__status { color: var(--ok); }
+  .composer__sql { margin: 0; padding: 1.1rem; border-block-end: 1px solid var(--rule); white-space: pre-wrap; word-break: break-word; color: var(--graphite); line-height: 1.7; min-block-size: 5.5rem; }
+  .composer__sql :global(.kw) { color: var(--flow); }
+  .composer__sql :global(.val) { color: var(--ok); }
+  .composer__sql :global(.empty) { color: var(--steel); }
+  .fields { display: grid; gap: 1rem; padding: 1.25rem 1.1rem 0.5rem; }
+  @media (min-width: 600px) { .fields { grid-template-columns: 1fr 1fr; } .field--wide { grid-column: 1 / -1; } }
+  .field { display: grid; gap: 0.4rem; }
+  .field span { font-size: 0.85rem; color: var(--graphite); }
+  .field input, .field textarea { inline-size: 100%; padding: 0.75rem 0.9rem; background: color-mix(in srgb, var(--paper) 60%, transparent); border: 1px solid var(--rule); border-radius: 12px; font-size: 1rem; resize: vertical; transition: border-color 0.2s; }
+  .field input:focus-visible, .field textarea:focus-visible { outline: none; border-color: var(--flow); }
+  .field [aria-invalid='true'] { border-color: var(--alarm); }
+  .composer__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; padding: 1rem 1.1rem 1.4rem; }
+  .hint { font-size: 0.85rem; color: var(--graphite); }
+  .composer[data-state='error'] .hint { color: var(--alarm); }
+  .toast { position: fixed; inset: auto auto 2rem 50%; z-index: 160; padding: 0.5rem 1rem; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 0.85rem; font-weight: 500; opacity: 0; transform: translate(-50%, 12px); pointer-events: none; transition: opacity 0.2s, transform 0.2s var(--ease-out); }
+  .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-contact]');
+  const form = document.querySelector<HTMLFormElement>('[data-composer]');
+  const toast = document.querySelector<HTMLElement>('[data-toast]');
+  const email = root?.dataset.email ?? '';
+  let tt = 0;
+  const say = (t: string) => { if (!toast) return; toast.textContent = t; toast.classList.add('is-on'); clearTimeout(tt); tt = window.setTimeout(() => toast.classList.remove('is-on'), 2200); };
+  document.querySelector('[data-copy]')?.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(email); say('Email copied'); } catch { say(`The address is ${email}`); }
+  });
+  if (form) {
+    const sql = form.querySelector<HTMLElement>('[data-sql]')!;
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const hint = form.querySelector<HTMLElement>('[data-hint]')!;
+    const fields = ['name', 'email', 'message'] as const;
+    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const val = (n: string) => (form.elements.namedItem(n) as HTMLInputElement).value.trim();
+    const q = (v: string) => (v ? `<span class="val">'${esc(v.replace(/'/g, "''")).slice(0, 140)}${v.length > 140 ? '…' : ''}'</span>` : `<span class="empty">'…'</span>`);
+    const render = () => { sql.innerHTML = `<span class="kw">INSERT INTO</span> inbox (name, email, message)\n<span class="kw">VALUES</span> (` + fields.map((f) => q(val(f))).join(', ') + `);`; };
+    render();
+    form.addEventListener('input', (e) => { (e.target as HTMLElement).removeAttribute('aria-invalid'); form.dataset.state = ''; status.textContent = 'ready'; hint.textContent = 'Goes straight to my inbox. I usually reply by email.'; render(); });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const missing = fields.filter((f) => { const el = form.elements.namedItem(f) as HTMLInputElement; const bad = !el.value.trim() || (f === 'email' && !el.checkValidity()); el.setAttribute('aria-invalid', String(bad)); return bad; });
+      if (missing.length) { form.dataset.state = 'error'; status.textContent = 'error'; hint.textContent = `Check ${missing.join(', ')}.`; (form.elements.namedItem(missing[0]) as HTMLElement).focus(); return; }
+      const btn = form.querySelector<HTMLButtonElement>('[data-send]')!;
+      btn.disabled = true; status.textContent = 'sending…'; hint.textContent = 'Sending your message…';
+      fetch(`https://formsubmit.co/ajax/${email}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ name: val('name'), email: val('email'), message: val('message'), _subject: `Portfolio message from ${val('name')}`, _template: 'table', _captcha: 'false' }),
+      })
+        .then((r) => r.json().then((d) => ({ ok: r.ok && String(d.success) === 'true' })))
+        .catch(() => ({ ok: false }))
+        .then(({ ok }) => {
+          btn.disabled = false;
+          if (ok) {
+            window.dispatchEvent(new Event('portfolio:hello'));
+            form.dataset.state = 'sent'; status.textContent = '1 row inserted';
+            hint.textContent = 'Thank you! Your message has reached my inbox.';
+            form.reset(); render();
+          } else {
+            form.dataset.state = 'error'; status.textContent = 'not sent';
+            hint.innerHTML = '';
+            const a = document.createElement('a'); a.href = `mailto:${email}`; a.textContent = 'email me directly'; a.className = 'link';
+            hint.append('Could not send right now. Please ', a, '.');
+          }
+        });
+    });
+  }
+</script>
