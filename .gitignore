@@ -27,9 +27,9 @@ pnpm-debug.log*
 share/
 
 # private notes and working files (never published)
-content/
+/content/
 CONTENT_BRIEF*.md
-Claude outputs/
-.claude/
-CLAUDE.md
-AGENTS.md
+/Claude outputs/
+/.claude/
+/CLAUDE.md
+/AGENTS.md
