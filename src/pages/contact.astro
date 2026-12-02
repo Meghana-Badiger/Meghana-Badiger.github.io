@@ -137,15 +137,12 @@ import { AVAILABILITY } from '../data/profile';
             form.reset(); render();
           } else {
             form.dataset.state = 'error'; status.textContent = 'not sent';
-            // Keep the visitor's message: offer it pre-filled in Gmail instead
-            const su = encodeURIComponent(`Portfolio message from ${val('name')}`);
-            const bd = encodeURIComponent(`${val('message')}\n\n${val('name')}\n${val('email')}`);
+            // Keep the visitor's message: open the mail chooser with it pre-filled
+            const m = document.createElement('a');
+            m.href = `mailto:${email}?subject=${encodeURIComponent(`Portfolio message from ${val('name')}`)}&body=${encodeURIComponent(`${val('message')}\n\n${val('name')}\n${val('email')}`)}`;
+            m.className = 'link'; m.textContent = 'send it from your email';
             hint.innerHTML = '';
-            const g = document.createElement('a');
-            g.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${su}&body=${bd}`;
-            g.target = '_blank'; g.rel = 'noopener'; g.className = 'link'; g.textContent = 'send it with Gmail';
-            const m = document.createElement('a'); m.href = `mailto:${email}`; m.className = 'link'; m.textContent = 'another email app';
-            hint.append('The form is offline for a moment. Your message is kept: ', g, ' or ', m, '.');
+            hint.append('The form could not send just now. Your message is kept: ', m, '.');
           }
         });
     });

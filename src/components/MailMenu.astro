@@ -1,69 +1,136 @@
 ---
 /**
- * Mail chooser: any "mailto:" link on the site opens a small menu instead of
- * relying on a desktop mail app (many recruiters don't have one set up).
- * Options: Gmail, Outlook, default mail app, copy address.
+ * Mail chooser for every "mailto:" link on the site.
+ * Opens the visitor's real mail APP wherever possible:
+ *  - Android: Gmail app / Outlook app (with a web fallback if the app isn't installed) / any mail app
+ *  - iPhone & iPad: Gmail app / Outlook app (with a web fallback) / Apple Mail
+ *  - Laptop/desktop: the computer's mail app (Outlook, Apple Mail, Windows Mail…),
+ *    plus Gmail and Outlook in the browser for people who use webmail
+ *  - Always: copy the address
  */
 import { LINKS } from '../config';
 ---
 <div class="mm" data-mm role="dialog" aria-label="Email Meghana" hidden>
   <p class="mm__to mono">{LINKS.email}</p>
-  <a class="mm__opt" data-mm-gmail target="_blank" rel="noopener"><span class="mm__ic mm__ic--g" aria-hidden="true">G</span>Open in Gmail</a>
-  <a class="mm__opt" data-mm-outlook target="_blank" rel="noopener"><span class="mm__ic mm__ic--o" aria-hidden="true">O</span>Open in Outlook</a>
-  <a class="mm__opt" data-mm-app><span class="mm__ic" aria-hidden="true">✉</span>Use my mail app</a>
-  <button class="mm__opt" type="button" data-mm-copy><span class="mm__ic" aria-hidden="true">⧉</span><span data-mm-copy-label>Copy email address</span></button>
+  <div class="mm__list" data-mm-list></div>
+  <button class="mm__opt" type="button" data-mm-copy><span class="mm__ic" aria-hidden="true">⧉</span><span><b data-mm-copy-label>Copy email address</b></span></button>
 </div>
 
 <style>
-  .mm { position: fixed; z-index: 300; inline-size: 16.5rem; padding: 0.5rem; border-radius: 16px; border: 1px solid var(--rule); background: color-mix(in srgb, var(--panel) 96%, transparent); backdrop-filter: blur(16px); box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.55); display: grid; gap: 0.15rem; animation: mm-in 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+  .mm { position: fixed; z-index: 300; inline-size: 18rem; padding: 0.5rem; border-radius: 16px; border: 1px solid var(--rule); background: color-mix(in srgb, var(--panel) 97%, transparent); backdrop-filter: blur(16px); box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.55); display: grid; gap: 0.15rem; animation: mm-in 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
   @keyframes mm-in { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
   .mm__to { padding: 0.5rem 0.6rem 0.6rem; font-size: 0.72rem; color: var(--graphite); border-block-end: 1px solid var(--rule); margin-block-end: 0.25rem; word-break: break-all; }
-  .mm__opt { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem; border-radius: 10px; font-size: 0.92rem; text-decoration: none; text-align: start; color: var(--ink); transition: background-color 0.15s; }
-  .mm__opt:hover, .mm__opt:focus-visible { background: color-mix(in srgb, var(--flow) 12%, transparent); outline: none; }
-  .mm__ic { display: grid; place-items: center; inline-size: 1.7rem; block-size: 1.7rem; border-radius: 8px; background: color-mix(in srgb, var(--ink) 8%, transparent); font-size: 0.85rem; font-weight: 700; }
-  .mm__ic--g { background: #fff; color: #ea4335; }
-  .mm__ic--o { background: #0a64d6; color: #fff; }
+  .mm__list { display: grid; gap: 0.15rem; }
+  .mm :global(.mm__opt) { display: flex; align-items: center; gap: 0.7rem; padding: 0.55rem 0.6rem; border-radius: 10px; font-size: 0.92rem; text-decoration: none; text-align: start; color: var(--ink); transition: background-color 0.15s; }
+  .mm :global(.mm__opt b) { display: block; font-weight: 500; }
+  .mm :global(.mm__opt small) { display: block; font-size: 0.72rem; color: var(--graphite); }
+  .mm :global(.mm__opt:hover), .mm :global(.mm__opt:focus-visible) { background: color-mix(in srgb, var(--flow) 12%, transparent); outline: none; }
+  .mm :global(.mm__ic) { flex: none; display: grid; place-items: center; inline-size: 1.8rem; block-size: 1.8rem; border-radius: 8px; background: color-mix(in srgb, var(--ink) 8%, transparent); font-size: 0.85rem; font-weight: 700; }
+  .mm :global(.mm__ic--g) { background: #fff; color: #ea4335; }
+  .mm :global(.mm__ic--o) { background: #0a64d6; color: #fff; }
+  .mm :global(.mm__ic--m) { background: var(--flow); color: var(--flow-ink); }
+  @media (max-width: 600px) {
+    .mm { inset: auto 0.75rem 0.75rem 0.75rem !important; inline-size: auto; padding: 0.75rem; border-radius: 20px; }
+    .mm :global(.mm__opt) { padding: 0.8rem 0.6rem; font-size: 1rem; }
+  }
 </style>
 
 <script>
   function initMailMenu() {
     const menu = document.querySelector<HTMLElement>('[data-mm]');
     if (!menu) return;
+    const list = menu.querySelector<HTMLElement>('[data-mm-list]')!;
     const to = menu.querySelector('.mm__to')!.textContent!.trim();
-    const subject = 'Hello Meghana';
-    const enc = encodeURIComponent;
-    menu.querySelector<HTMLAnchorElement>('[data-mm-gmail]')!.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${enc(to)}&su=${enc(subject)}`;
-    menu.querySelector<HTMLAnchorElement>('[data-mm-outlook]')!.href = `https://outlook.live.com/mail/0/deeplink/compose?to=${enc(to)}&subject=${enc(subject)}`;
-    menu.querySelector<HTMLAnchorElement>('[data-mm-app]')!.href = `mailto:${to}?subject=${enc(subject)}`;
     const copyLabel = menu.querySelector<HTMLElement>('[data-mm-copy-label]')!;
+    const enc = encodeURIComponent;
+    const ua = navigator.userAgent;
+    const isAndroid = /Android/i.test(ua);
+    const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     let opener: HTMLElement | null = null;
+    let y = 0;
 
-    const close = () => { if (menu.hidden) return; menu.hidden = true; opener?.focus(); opener = null; };
+    type Opt = { icon: string; cls?: string; label: string; note: string; href: string; fallback?: string; newTab?: boolean };
+
+    function options(subject: string, body: string): Opt[] {
+      const q = `subject=${enc(subject)}${body ? `&body=${enc(body)}` : ''}`;
+      const mailto = `mailto:${to}?${q}`;
+      const gmailWeb = `https://mail.google.com/mail/?view=cm&fs=1&to=${enc(to)}&su=${enc(subject)}${body ? `&body=${enc(body)}` : ''}`;
+      const outlookWeb = `https://outlook.live.com/mail/0/deeplink/compose?to=${enc(to)}&subject=${enc(subject)}${body ? `&body=${enc(body)}` : ''}`;
+      if (isAndroid) {
+        const intent = (pkg: string, web: string) => `intent:${to}?${q}#Intent;scheme=mailto;package=${pkg};S.browser_fallback_url=${enc(web)};end`;
+        return [
+          { icon: 'G', cls: 'g', label: 'Gmail app', note: 'Opens the Gmail app', href: intent('com.google.android.gm', gmailWeb) },
+          { icon: 'O', cls: 'o', label: 'Outlook app', note: 'Opens the Outlook app', href: intent('com.microsoft.office.outlook', outlookWeb) },
+          { icon: '✉', cls: 'm', label: 'Other mail app', note: 'Choose any app on your phone', href: mailto },
+        ];
+      }
+      if (isIOS) {
+        return [
+          { icon: 'G', cls: 'g', label: 'Gmail app', note: 'Opens the Gmail app', href: `googlegmail://co?to=${enc(to)}&${q}`, fallback: gmailWeb },
+          { icon: 'O', cls: 'o', label: 'Outlook app', note: 'Opens the Outlook app', href: `ms-outlook://compose?to=${enc(to)}&${q}`, fallback: outlookWeb },
+          { icon: '✉', cls: 'm', label: 'Mail app', note: 'Apple Mail', href: mailto },
+        ];
+      }
+      return [
+        { icon: '✉', cls: 'm', label: 'Mail app on this computer', note: 'Outlook, Apple Mail, Windows Mail…', href: mailto },
+        { icon: 'G', cls: 'g', label: 'Gmail', note: 'Opens Gmail in your browser', href: gmailWeb, newTab: true },
+        { icon: 'O', cls: 'o', label: 'Outlook.com', note: 'Opens Outlook in your browser', href: outlookWeb, newTab: true },
+      ];
+    }
+
+    function render(subject: string, body: string) {
+      list.innerHTML = '';
+      for (const o of options(subject, body)) {
+        const a = document.createElement('a');
+        a.className = 'mm__opt';
+        a.href = o.href;
+        if (o.newTab) { a.target = '_blank'; a.rel = 'noopener'; }
+        const ic = document.createElement('span'); ic.className = `mm__ic mm__ic--${o.cls}`; ic.textContent = o.icon; ic.setAttribute('aria-hidden', 'true');
+        const tx = document.createElement('span'); const b = document.createElement('b'); b.textContent = o.label; const sm = document.createElement('small'); sm.textContent = o.note; tx.append(b, sm);
+        a.append(ic, tx);
+        if (o.fallback) {
+          // iOS: if the app isn't installed nothing happens, so fall back to the web version
+          a.addEventListener('click', () => {
+            const t = window.setTimeout(() => { if (!document.hidden) window.location.href = o.fallback!; }, 1400);
+            const cancel = () => { if (document.hidden) clearTimeout(t); };
+            document.addEventListener('visibilitychange', cancel, { once: true });
+          });
+        }
+        list.append(a);
+      }
+    }
+
+    const close = () => { if (menu.hidden) return; menu.hidden = true; opener?.focus({ preventScroll: true }); opener = null; };
     const open = (a: HTMLElement) => {
       opener = a;
+      y = scrollY;
+      const href = a.getAttribute('href') || '';
+      const params = new URLSearchParams(href.split('?')[1] || '');
+      render(params.get('subject') || 'Hello Meghana', params.get('body') || '');
       copyLabel.textContent = 'Copy email address';
       menu.hidden = false;
-      const r = a.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
-      const left = Math.min(Math.max(12, r.left), innerWidth - w - 12);
-      const below = r.bottom + 8 + h < innerHeight;
-      menu.style.left = `${left}px`;
-      menu.style.top = `${below ? r.bottom + 8 : Math.max(12, r.top - h - 8)}px`;
-      menu.querySelector<HTMLElement>('.mm__opt')!.focus({ preventScroll: true });
+      if (innerWidth > 600) {
+        const r = a.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+        menu.style.left = `${Math.min(Math.max(12, r.left), innerWidth - w - 12)}px`;
+        menu.style.top = `${r.bottom + 8 + h < innerHeight ? r.bottom + 8 : Math.max(12, r.top - h - 8)}px`;
+      } else { menu.style.left = ''; menu.style.top = ''; }
+      list.querySelector<HTMLElement>('.mm__opt')?.focus({ preventScroll: true });
     };
 
     document.addEventListener('click', (e) => {
       const t = e.target as Element;
-      if (menu.contains(t)) { if (t.closest('a.mm__opt')) setTimeout(close, 50); return; }
+      if (menu.contains(t)) { if (t.closest('a.mm__opt')) setTimeout(close, 60); return; }
       const a = t.closest?.('a[href^="mailto:"]') as HTMLElement | null;
       if (a) { e.preventDefault(); open(a); return; }
       close();
     });
     menu.querySelector('[data-mm-copy]')!.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(to); copyLabel.textContent = 'Copied!'; } catch { copyLabel.textContent = to; }
+      try { await navigator.clipboard.writeText(to); copyLabel.textContent = 'Copied!'; }
+      catch { copyLabel.textContent = to; }
       setTimeout(close, 900);
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-    addEventListener('scroll', close, { passive: true });
+    addEventListener('scroll', () => { if (Math.abs(scrollY - y) > 40) close(); }, { passive: true });
   }
   initMailMenu();
 </script>
