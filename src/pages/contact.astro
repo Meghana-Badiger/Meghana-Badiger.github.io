@@ -137,9 +137,15 @@ import { AVAILABILITY } from '../data/profile';
             form.reset(); render();
           } else {
             form.dataset.state = 'error'; status.textContent = 'not sent';
+            // Keep the visitor's message: offer it pre-filled in Gmail instead
+            const su = encodeURIComponent(`Portfolio message from ${val('name')}`);
+            const bd = encodeURIComponent(`${val('message')}\n\n${val('name')}\n${val('email')}`);
             hint.innerHTML = '';
-            const a = document.createElement('a'); a.href = `mailto:${email}`; a.textContent = 'email me directly'; a.className = 'link';
-            hint.append('Could not send right now. Please ', a, '.');
+            const g = document.createElement('a');
+            g.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${su}&body=${bd}`;
+            g.target = '_blank'; g.rel = 'noopener'; g.className = 'link'; g.textContent = 'send it with Gmail';
+            const m = document.createElement('a'); m.href = `mailto:${email}`; m.className = 'link'; m.textContent = 'another email app';
+            hint.append('The form is offline for a moment. Your message is kept: ', g, ' or ', m, '.');
           }
         });
     });
