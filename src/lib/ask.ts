@@ -39,7 +39,7 @@ const ALIASES: Record<string, string[]> = {
   'Real-time stream processing': ['real time', 'real-time'], 'Data quality (Great Expectations)': ['great expectations', 'data quality'],
   'SAP OData': ['sap', 'odata'], 'REST APIs': ['rest', 'api', 'apis'], 'ERP & CRM systems': ['erp', 'crm'],
   'Git': ['git'], 'GitHub': ['github'], 'GitHub Actions (CI/CD)': ['ci/cd', 'cicd', 'github actions', 'ci cd'], 'Docker': ['docker', 'containers'],
-  'Power BI (basics)': ['power bi', 'powerbi'],
+  'Power BI (basics)': ['power bi', 'powerbi'], 'Spark SQL': ['spark sql', 'sparksql'], 'Microsoft Fabric': ['fabric', 'microsoft fabric'],
 };
 const NOT_ON_STACK = ['snowflake', 'tableau', 'gcp', 'bigquery', 'google cloud', 'scala', 'kubernetes', 'hadoop', 'hive', 'informatica', 'talend', 'mongodb', 'excel', 'r ', 'golang', 'rust', 'c++', 'javascript'];
 const SKILLS = STACK.flatMap((t) => t.items.map((i) => ({ ...i, area: t.label })));
@@ -47,7 +47,9 @@ const projName = (slug: string) => PROJECTS.find((p) => p.slug === slug)!;
 const projLabel = (slug: string) => { const p = projName(slug); return `[[${p.title}|/work/${slug}/]]`; };
 
 function findSkills(q: string) {
-  return SKILLS.filter((s) => (ALIASES[s.name] ?? [s.name.toLowerCase()]).some((a) => q.includes(' ' + a + ' ') || (a.length > 4 && q.includes(a))));
+  // longest matching alias first, so "spark sql" beats "sql"
+  const best = (s: { name: string }) => Math.max(0, ...(ALIASES[s.name] ?? [s.name.toLowerCase()]).filter((a) => q.includes(' ' + a + ' ') || (a.length > 4 && q.includes(a))).map((a) => a.length));
+  return SKILLS.filter((s) => best(s) > 0).sort((a, b) => best(b) - best(a));
 }
 
 /* ---- intents ---- */
@@ -66,7 +68,7 @@ const INTENTS: Intent[] = [
 
   { id: 'experience', words: ['experience', 'years', 'how long', 'work history', 'worked', 'company', 'employer', 'current', 'currently', 'job title', 'intern', 'internship', 'career'], run: () => ({
     sql: 'SELECT role, org, period FROM experience;',
-    text: ['Meghana has 1.7+ years of hands-on data engineering experience.', 'She has been a Data Engineer at Inclined Plane since July 2025, after a data engineering internship there from March to June 2025 that turned into a full-time offer.'],
+    text: ['Meghana has 1.9+ years of hands-on data engineering experience.', 'She has been a Data Engineer at Inclined Plane since July 2025, after a data engineering internship there from March to June 2025 that turned into a full-time offer.'],
     follow: ['What has she built?', 'Which cloud does she know?', 'Is she open to work?'] }) },
 
   { id: 'projects', words: ['projects', 'project', 'built', 'build', 'portfolio', 'work', 'case study', 'achievements', 'done', 'delivered', 'clients', 'client'], run: () => ({
@@ -179,9 +181,9 @@ export function ask(input: string): Answer {
   if (found.length && !cloudOnly && found.length <= 3 && has(q, ['skills', 'stack', 'tools', 'technologies']) === 0) {
     const s = found[0];
     const sql = `SELECT area, tools FROM skills WHERE tools = '${s.name}';`;
-    const where = s.used.length ? `She has used it in ${s.used.map(projLabel).join(' and ')}.` : s.note === 'academic' ? 'She learned it in college.' : 'She knows the basics.';
+    const where = s.used.length ? `She has used it in ${s.used.map(projLabel).join(' and ')}.` : s.note === 'academic' ? 'She learned it in college.' : s.note === 'certified' ? 'She is Microsoft certified in it (DP-700, Fabric Data Engineer Associate).' : s.note === 'listed' ? 'It is part of her Spark toolkit.' : 'She knows the basics.';
     return { intent: 'skill', sql, result: runQuery(sql),
-      text: [`Yes, ${s.name} is on her stack${s.core ? ' and is one of her core skills' : ''} (${s.area.toLowerCase()}).`, `What she did with it: ${s.proof.charAt(0).toLowerCase() + s.proof.slice(1)}`, where, ...(found.length > 1 ? [`Also yes to ${found.slice(1).map((f) => f.name).join(' and ')}.`] : [])],
+      text: [`Yes, ${s.name} is on her stack${s.core ? ' and is one of her core skills' : ''} (${s.area.toLowerCase()}).`, ...(s.used.length ? [`What she did with it: ${s.proof.charAt(0).toLowerCase() + s.proof.slice(1)}`] : []), where, ...(found.length > 1 ? [`Also yes to ${found.slice(1).map((f) => f.name).join(' and ')}.`] : [])],
       follow: ['What are her top skills?', 'What has she built?', 'Is she open to work?'] };
   }
 

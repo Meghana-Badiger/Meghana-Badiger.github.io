@@ -4,7 +4,7 @@
  * a brand (SQL, modelling, quality…) use simple line icons drawn for this site.
  */
 const MAP: [RegExp, string][] = [
-  [/^python$/i, 'python'], [/^sql$/i, 'sql'], [/pyspark|apache spark|^spark$/i, 'apachespark'], [/java/i, 'java'],
+  [/^python$/i, 'python'], [/^sql$/i, 'sql'], [/pyspark|spark sql|apache spark|^spark$/i, 'apachespark'], [/fabric/i, 'fabric'], [/java/i, 'java'],
   [/databricks/i, 'databricks'], [/delta/i, 'delta'], [/data factory|^adf$/i, 'azuredatafactory'],
   [/adls|synapse|^azure$/i, 'azure'],
   [/glue|redshift|amazon s3|^s3$|lambda|eventbridge|^aws$/i, 'amazonwebservices'],

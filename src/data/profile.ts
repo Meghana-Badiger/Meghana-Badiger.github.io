@@ -82,15 +82,17 @@ export const STACK: { table: string; label: string; blurb: string; items: Skill[
     { name: 'Python', mark: 'Py', core: true, used: ['aws-sap-redshift', 'retail360'], short: 'Glue ETL, pandas reconciliation', proof: 'AWS Glue ETL jobs, pandas and NumPy business rules, and a line-by-line reconciliation of two reports.' },
     { name: 'SQL', mark: 'SQ', core: true, used: ['azure-emea', 'aws-sap-redshift', 'retail360'], short: 'Redshift, dbt, daily LeetCode', proof: 'Redshift loads and verification queries, dbt models, and daily practice on LeetCode.' },
     { name: 'PySpark', mark: 'PS', core: true, used: ['azure-emea', 'retail360'], short: 'Multi-region Silver notebooks', proof: 'Multi-region Silver notebooks on Databricks, and batch ingestion into a PostgreSQL bronze layer.' },
+    { name: 'Spark SQL', mark: 'SS', used: [], note: 'listed', proof: 'SQL on Spark, used alongside PySpark.' },
     { name: 'Core Java', mark: 'Jv', used: [], note: 'academic', proof: 'Learned in college.' },
   ]},
-  { table: 'azure', label: 'Azure', blurb: 'An EMEA lakehouse, eight ERPs, one schema.', items: [
+  { table: 'azure', label: 'Azure & Fabric', blurb: 'An EMEA lakehouse, eight ERPs, one schema.', items: [
     { name: 'Azure Databricks', mark: 'Db', core: true, used: ['azure-emea'], short: '8 ERPs into one model', proof: 'Silver-layer facts and dimensions that bring eight ERP systems into one conformed sales model.' },
     { name: 'Delta Lake', mark: 'Δ', core: true, used: ['azure-emea'], short: 'Conformed facts & dims', proof: 'Conformed fact and dimension tables, including a 106-column shared sales fact.' },
     { name: 'Azure Data Factory', mark: 'DF', core: true, used: ['azure-emea'], short: 'Metadata-driven orchestration', proof: 'Metadata-driven orchestration with parent/child pipelines, which I also taught in knowledge-transfer sessions.' },
     { name: 'ADLS Gen2', mark: 'AL', used: ['azure-emea'], proof: 'Storage layers of the EMEA lakehouse.' },
     { name: 'Synapse Analytics', mark: 'Sy', used: ['azure-emea'], proof: 'Part of the EMEA lakehouse platform stack.' },
     { name: 'Apache Spark', mark: 'Sp', used: ['azure-emea', 'retail360'], proof: 'Spark tuning, join optimisation and partitioning that cut a pipeline runtime by 69%.' },
+    { name: 'Microsoft Fabric', mark: 'Fb', used: [], note: 'certified', proof: 'Microsoft Certified: Fabric Data Engineer Associate (DP-700).' },
   ]},
   { table: 'aws', label: 'AWS', blurb: 'SAP data into Redshift, seven times a day.', items: [
     { name: 'AWS Glue', mark: 'Gl', core: true, used: ['aws-sap-redshift'], short: '7 runs a day, ~11 min each', proof: 'A Python Shell job that pulls SAP data seven times a day, about 11 minutes per run.' },
@@ -104,7 +106,6 @@ export const STACK: { table: string; label: string; blurb: string; items: Skill[
     { name: 'Apache Kafka', mark: 'Kf', used: ['retail360'], proof: 'A producer publishing an order every 2 seconds; a consumer tracking running revenue.' },
     { name: 'dbt', mark: 'dbt', used: ['retail360'], proof: '5 models from Bronze to Gold, 19 tests, 100% passing.' },
     { name: 'PostgreSQL', mark: 'Pg', used: ['retail360'], proof: 'A medallion warehouse with Bronze, Silver and Gold schemas.' },
-    { name: 'Apache Superset', mark: 'Ss', used: ['retail360'], proof: 'A revenue-by-category dashboard on Gold tables.' },
   ]},
   { table: 'data_engineering', label: 'Data engineering', blurb: 'The craft behind the tools.', items: [
     { name: 'Medallion architecture', mark: 'Md', core: true, used: ['azure-emea', 'aws-sap-redshift', 'retail360'], short: 'On Azure, AWS and Postgres', proof: 'Bronze, Silver and Gold layers on Databricks, on S3, and in PostgreSQL.' },
@@ -117,6 +118,10 @@ export const STACK: { table: string; label: string; blurb: string; items: Skill[
     { name: 'Real-time stream processing', mark: 'RT', used: ['retail360'], proof: 'A Kafka stream with one order event every 2 seconds.' },
     { name: 'Data quality (Great Expectations)', mark: 'GE', used: ['retail360'], proof: '15 Great Expectations checks on source data, plus 19 dbt tests.' },
   ]},
+  { table: 'bi', label: 'BI & visualisation', blurb: 'Where the data ends up.', items: [
+    { name: 'Power BI (basics)', mark: 'BI', used: ['aws-sap-redshift'], proof: 'Reconciled Power BI reports against emailed reports, line by line.' },
+    { name: 'Apache Superset', mark: 'Ss', used: ['retail360'], proof: 'A revenue-by-category dashboard on Gold tables.' },
+  ]},
   { table: 'integrations', label: 'Integrations', blurb: 'Getting data out of enterprise systems.', items: [
     { name: 'SAP OData', mark: 'SAP', core: true, used: ['aws-sap-redshift'], short: 'Windowed pulls, retries', proof: 'Sales invoices, pending orders and deliveries pulled in date windows, with retries and backoff.' },
     { name: 'REST APIs', mark: 'API', used: ['aws-sap-redshift'], proof: 'API ingestion, including diagnosing malformed SAP responses and server errors.' },
@@ -127,7 +132,6 @@ export const STACK: { table: string; label: string; blurb: string; items: Skill[
     { name: 'GitHub', mark: 'GH', used: ['retail360'], proof: 'Hosting project code, including the Retail360 repository.' },
     { name: 'GitHub Actions (CI/CD)', mark: 'CI', used: ['retail360'], proof: 'Runs all dbt models and tests on every push, in about a minute.' },
     { name: 'Docker', mark: 'Dk', used: ['retail360'], proof: '7 Docker Compose services and a custom Airflow image with Java and PySpark.' },
-    { name: 'Power BI (basics)', mark: 'BI', used: ['aws-sap-redshift'], proof: 'Reconciled Power BI reports against emailed reports, line by line.' },
   ]},
 ];
 export const CORE_SKILLS = STACK.flatMap((t) => t.items.filter((i) => i.core).map((i) => i.name));

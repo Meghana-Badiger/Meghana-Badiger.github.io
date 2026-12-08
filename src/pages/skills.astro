@@ -31,7 +31,7 @@ const inProd = STACK.flatMap((t) => t.items).filter((i) => i.used.some((u) => u 
       <div class="tabs" role="tablist" aria-label="Filter skills by area" data-tabs>
         <span class="tabs__pill" aria-hidden="true" data-pill></span>
         <button type="button" role="tab" aria-selected="true" data-area="all">All</button>
-        {STACK.map((t) => <button type="button" role="tab" aria-selected="false" data-area={t.table}>{t.label}</button>)}
+        {STACK.map((t) => <button type="button" role="tab" aria-selected="false" data-area={t.table}>{t.table === 'bi' ? 'BI' : t.label}</button>)}
       </div>
       <label class="search">
         <span class="visually-hidden">Search skills</span>
@@ -84,17 +84,17 @@ const inProd = STACK.flatMap((t) => t.items).filter((i) => i.used.some((u) => u 
   @media (max-width: 800px) { .stats { grid-template-columns: 1fr 1fr; } .stats li:nth-child(3) { border-inline-start: 0; } .stats li:nth-child(n + 3) { border-block-start: 1px solid var(--rule); } }
 
   .bar { position: sticky; top: 4.6rem; z-index: 5; display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 0.6rem; margin-block-end: 2.5rem; border: 1px solid var(--rule); border-radius: 999px; background: color-mix(in srgb, var(--paper) 82%, transparent); backdrop-filter: blur(14px); }
-  .tabs { position: relative; display: flex; gap: 0.15rem; overflow-x: auto; scrollbar-width: none; }
-  .tabs button { position: relative; z-index: 1; flex: none; padding: 0.5rem 0.95rem; border-radius: 999px; font-size: 0.88rem; color: var(--graphite); white-space: nowrap; transition: color 0.2s; }
+  .tabs { position: relative; flex: 1 1 0; min-inline-size: 0; display: flex; gap: 0.1rem; overflow-x: auto; scrollbar-width: none; }
+  .tabs button { position: relative; z-index: 1; flex: none; padding: 0.5rem 0.8rem; border-radius: 999px; font-size: 0.88rem; color: var(--graphite); white-space: nowrap; transition: color 0.2s; }
   .tabs button:hover { color: var(--ink); }
   .tabs button[aria-selected='true'] { color: var(--flow-ink); }
   .tabs__pill { position: absolute; top: 0; left: 0; block-size: 100%; border-radius: 999px; background: var(--flow); transition: transform 0.35s var(--ease-out), inline-size 0.35s var(--ease-out); }
-  .search { display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.9rem; border-radius: 999px; border: 1px solid var(--rule); min-inline-size: 15rem; }
+  .search { display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.9rem; border-radius: 999px; border: 1px solid var(--rule); flex: none; inline-size: 13rem; }
   .search:focus-within { border-color: var(--flow); }
   .search svg { inline-size: 1rem; fill: none; stroke: var(--graphite); stroke-width: 2; stroke-linecap: round; }
   .search input { flex: 1; min-inline-size: 0; background: none; border: 0; outline: none; font-size: 0.92rem; }
   .search__n { font-size: 0.7rem; color: var(--graphite); }
-  @media (max-width: 760px) { .bar { border-radius: 20px; } .search { flex: 1; min-inline-size: 0; } .tabs { inline-size: 100%; } }
+  @media (max-width: 760px) { .bar { border-radius: 20px; } .search { flex: 1 1 100%; inline-size: auto; } .tabs { flex: 1 1 100%; } }
 
   .areas { display: grid; gap: clamp(3.5rem, 3rem + 3vw, 5.5rem); padding-block-end: clamp(4rem, 3rem + 4vw, 7rem); }
   .area__head { display: grid; gap: 0.35rem; margin-block-end: 1.4rem; }
