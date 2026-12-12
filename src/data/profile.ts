@@ -38,7 +38,7 @@ export const EDUCATION = [
 export const CERTIFICATIONS = [
   { code: 'DP-900', name: 'Azure Data Fundamentals', issuer: 'Microsoft', status: 'passed Jan 2026' },
   { code: 'DP-700', name: 'Fabric Data Engineer Associate', issuer: 'Microsoft', status: 'passed Sep 2026' },
-  { code: 'DP-800', name: 'Next Microsoft exam', issuer: 'Microsoft', status: 'in progress' },
+  { code: 'DP-800', name: 'SQL AI Developer Associate', issuer: 'Microsoft', status: 'passed Dec 2026' },
 ];
 
 export const AWARDS = [
@@ -69,7 +69,7 @@ export const PEOPLE = [
   { title: 'End-to-end ownership', text: 'I own a production SAP-to-Redshift pipeline from end to end: the business rules, the loads, the validation, and the fix when something breaks.' },
   { title: 'Cross-functional collaboration', text: 'My tables power reports built by the BI team. I flag mapping errors back to business analysts with clear notes, and escalate data questions to subject-matter experts instead of guessing.' },
   { title: 'Fast learner', text: 'I onboarded two ERP systems I had never worked with, Rascal and Infor LN, into a schema designed around JD Edwards.' },
-  { title: 'Continuous learning', text: 'Microsoft certified in DP-900 and DP-700, now preparing for DP-800. I sharpen SQL and Python on LeetCode every day and stay close to the Microsoft Fabric and AWS communities.' },
+  { title: 'Continuous learning', text: 'Microsoft certified in DP-900, DP-700 and DP-800. I sharpen SQL and Python on LeetCode every day and stay close to the Microsoft Fabric and AWS communities.' },
 ];
 
 /**

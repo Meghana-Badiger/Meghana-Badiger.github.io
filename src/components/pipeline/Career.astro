@@ -256,7 +256,7 @@ const NODES = RAW.map((n) => n.cert ? { ...n, cert: { ...n.cert,
       }
       const secs = ((performance.now() - t0) / 1000).toFixed(1);
       lamp.className = 'lamp is-ok';
-      status.textContent = `run succeeded in ${secs}s · ${NODES.length} nodes · 2 of 3 gates passed, 1 in progress`;
+      status.textContent = `run succeeded in ${secs}s · ${NODES.length} nodes · all 3 gates passed`;
       running = false; runBtn.disabled = false;
       runBtn.innerHTML = '<span class="cp__play" aria-hidden="true">↻</span> Run again';
     }

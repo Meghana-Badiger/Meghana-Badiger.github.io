@@ -78,12 +78,12 @@ const INTENTS: Intent[] = [
 
   { id: 'certifications', words: ['certification', 'certifications', 'certified', 'certificate', 'certificates', 'dp-900', 'dp-700', 'dp-800', 'dp 900', 'dp 700', 'exam', 'exams'], run: () => ({
     sql: 'SELECT code, name, status FROM certifications;',
-    text: [...CERTIFICATIONS.map((c) => { const k = certOf(c.code); return `• ${c.code}${c.name !== 'Next Microsoft exam' ? ` (${c.name})` : ''}: ${c.status}.${k ? ` [[Verify ↗|${k.verify}]]` : ''}`; }), 'You can open and download the certificates on the [[Pipeline page|/pipeline/]] (click the DP-900 or DP-700 gate).'],
+    text: [...CERTIFICATIONS.map((c) => { const k = certOf(c.code); return `• ${c.code} (${c.name}): ${c.status}.${k ? ` [[Verify ↗|${k.verify}]]` : ''}`; }), 'You can open and download the certificates on the [[Pipeline page|/pipeline/]] (click any of the DP gates).'],
     follow: ['Tell me about her education', 'What are her top skills?', 'Is she open to work?'] }) },
 
   { id: 'azure', words: ['azure', 'microsoft', 'databricks'], run: () => ({
     sql: "SELECT title, client, stack FROM projects WHERE cloud = 'Azure';",
-    text: [`On Azure she builds Silver-layer facts and dimensions on Databricks that bring eight ERP systems across EMEA into one sales model. She onboarded South Africa and Italy, and Spark tuning she did cut a pipeline's runtime by 69%.`, projLabel('azure-emea'), 'Azure skills: Databricks, Delta Lake, Data Factory, ADLS Gen2, Synapse. Certified: DP-900 and DP-700.'],
+    text: [`On Azure she builds Silver-layer facts and dimensions on Databricks that bring eight ERP systems across EMEA into one sales model. She onboarded South Africa and Italy, and Spark tuning she did cut a pipeline's runtime by 69%.`, projLabel('azure-emea'), 'Azure skills: Databricks, Delta Lake, Data Factory, ADLS Gen2, Synapse. Certified: DP-900, DP-700 and DP-800.'],
     follow: ['What did she do on AWS?', 'Show her certifications', 'What are her top skills?'] }) },
 
   { id: 'aws', words: ['aws', 'amazon', 'glue', 'redshift'], run: () => ({
@@ -119,7 +119,7 @@ const INTENTS: Intent[] = [
 
   { id: 'why', words: ['why', 'hire her', 'stand out', 'unique', '~best', '~about her', '~who is', '~tell me about', '~summary', '~introduce', '~fit'], run: () => ({
     sql: "SELECT highlight FROM proof ORDER BY impact DESC LIMIT 5;",
-    text: ['Five reasons, all with proof:', '• Unified 8 ERP systems into one sales model on Azure Databricks.', '• Reconciled two disagreeing reports line by line: 3,102 order lines matched exactly.', '• Cut a pipeline runtime by 69% with Spark tuning.', '• Owns a production SAP-to-Redshift pipeline end to end.', '• University gold medallist (9.56 CGPA), certified in DP-900 and DP-700.'],
+    text: ['Five reasons, all with proof:', '• Unified 8 ERP systems into one sales model on Azure Databricks.', '• Reconciled two disagreeing reports line by line: 3,102 order lines matched exactly.', '• Cut a pipeline runtime by 69% with Spark tuning.', '• Owns a production SAP-to-Redshift pipeline end to end.', '• University gold medallist (9.56 CGPA), certified in DP-900, DP-700 and DP-800.'],
     follow: ['What has she built?', 'Is she open to work?', 'How does she work with people?'] }) },
 
   { id: 'soft', words: ['soft skills', 'team', 'teamwork', 'communication', 'communicate', 'people', 'leadership', 'mentor', 'mentoring', 'collaborate', 'collaboration', 'stakeholder', 'personality', 'attitude'], run: () => ({

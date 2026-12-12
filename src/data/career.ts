@@ -36,7 +36,8 @@ export const NODES: CNode[] = [
     cert: { id: '791223448940596C', verify: 'https://learn.microsoft.com/en-us/users/meghanabadiger-4961/credentials/791223448940596c', file: '/certificates/dp-900.pdf' } },
   { id: 'dp700', stage: 'gate', label: 'DP-700', sub: 'passed Sep 2026', title: 'DP-700 · Fabric Data Engineer Associate', facts: ['Microsoft Certified', 'Earned on 12 September 2026', 'Valid until 13 September 2027'], state: 'ok',
     cert: { id: '213C88440607F4E5', verify: 'https://learn.microsoft.com/en-us/users/meghanabadiger-4961/credentials/213c88440607f4e5', file: '/certificates/dp-700.pdf' } },
-  { id: 'dp800', stage: 'gate', label: 'DP-800', sub: 'in progress', title: 'DP-800', facts: ['Microsoft', 'In progress'], state: 'warn' },
+  { id: 'dp800', stage: 'gate', label: 'DP-800', sub: 'passed Dec 2026', title: 'DP-800 · SQL AI Developer Associate', facts: ['Microsoft Certified', 'Earned in December 2026'], state: 'ok',
+    cert: { id: '9E43DD732DA82D15', verify: 'https://learn.microsoft.com/api/credentials/share/en-us/MeghanaBadiger-4961/9E43DD732DA82D15?sharingId=D67B4C69A38F2A65', file: '/certificates/dp-800.pdf' } },
 
   { id: 'silver', stage: 'silver', label: 'Data Engineer', sub: 'Jul 2025 to now', title: 'Silver: Data Engineer', facts: ['Inclined Plane, July 2025 to now', 'Lakehouse pipelines on Azure and AWS', 'Spark tuning that cut a pipeline runtime by 69%'] },
 
